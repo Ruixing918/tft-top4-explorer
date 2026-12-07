@@ -28,6 +28,7 @@ def ui_snapshot(tmp_path,monkeypatch):
     for match in range(40):
         mid=f'NA1_TEST_UI_{match}'
         for rank,items in enumerate(gear,1):
+            items=items|({'DA_SpiritVisage'} if rank==6 and match<5 else set())
             traits=frozenset({'DA_Frontman19','DA_Rakan19_UniqueTrait','DA_Seraphine19_SuperstarTrait'})
             all_items=frozenset(items|{Z})
             boards.append(ParticipantRecord(mid,rank,traits,all_items))
@@ -94,17 +95,44 @@ def test_same_champion_recommendations_and_optional_item_pairings(ui_snapshot):
     assert list(normal['Name'])==["Guinsoo's Rageblade","Warmog's Armor"]
     assert list(normal['Average placement'])==pytest.approx([1.5,5])
     assert list(normal['Samples'])==[80,40]
+    assert list(normal['Top-four change (pp)'])==pytest.approx([25,-75])
+    assert len(app.tabs)==2
     # Warmog on Garen must not contribute to Ahri's conditional equipment count.
     assert len(app.dataframe[1].value)==1
+    app.selectbox(key='build_equipped').set_value(Y).run()
+    # Only the artifact tab falls back: reset its reference from Y's 75% to 50%.
+    assert list(app.dataframe[1].value['Top-four change (pp)'])==pytest.approx([50])
+    assert any('Single-item reference' in element.value for element in app.markdown)
 
 
-def test_zero_sample_equipped_item_shows_requested_insufficient_state(ui_snapshot):
+def test_zero_sample_pair_falls_back_without_relabeling_single_items_as_pairs(ui_snapshot):
     app=AppTest.from_file(str(APP),default_timeout=30).run()
     app.radio(key='mode').set_value('builds').run()
     app.selectbox(key='build_champion').set_value(AHRI).run()
     app.selectbox(key='build_equipped').set_value('DA_BlueBuff').run()
-    assert not app.exception and len(app.dataframe)==0
-    assert any('not currently recommended for crafting' in info.value for info in app.info)
+    assert not app.exception and len(app.dataframe)==2
+    assert app.selectbox(key='build_equipped').value=='DA_BlueBuff'
+    assert any('Not enough data for this pairing' in info.value for info in app.info)
+    assert any('Single-item reference' in value.value for value in app.markdown)
+    table=app.dataframe[0].value
+    assert list(table['Samples'])==[160,160,120]
+    assert list(table['Top-four change (pp)'])==pytest.approx([25,25,-50])
+    assert not any('not currently recommended for crafting' in info.value for info in app.info)
+
+
+def test_small_sample_toggle_and_change_order_are_applied(ui_snapshot):
+    app=AppTest.from_file(str(APP),default_timeout=30).run()
+    app.radio(key='mode').set_value('builds').run()
+    app.selectbox(key='build_champion').set_value(AHRI).run()
+    assert 'Spirit Visage' not in set(app.dataframe[0].value['Name'])
+    app.checkbox(key='build_small').check().run()
+    table=app.dataframe[0].value
+    rare=table[table['Name']=='Spirit Visage'].iloc[0]
+    assert rare['Samples']==5 and rare['Sample']=='Small sample'
+    app.selectbox(key='build_order').set_value('rate_difference').run()
+    assert not app.exception
+    changes=list(app.dataframe[0].value['Top-four change (pp)'])
+    assert changes==sorted(changes,reverse=True)
 
 
 def test_language_preserves_champion_and_equipped_item_without_old_copy(ui_snapshot):
@@ -112,11 +140,15 @@ def test_language_preserves_champion_and_equipped_item_without_old_copy(ui_snaps
     app.radio(key='mode').set_value('builds').run()
     app.selectbox(key='build_champion').set_value(AHRI).run()
     app.selectbox(key='build_equipped').set_value(X).run()
+    app.checkbox(key='build_small').check().run()
+    app.selectbox(key='build_order').set_value('rate_difference').run()
     app.selectbox(key='ui_language').set_value('zh').run()
     assert not app.exception
     assert app.radio(key='mode').value=='builds'
     assert app.selectbox(key='build_champion').value==AHRI
     assert app.selectbox(key='build_equipped').value==X
+    assert app.checkbox(key='build_small').value
+    assert app.selectbox(key='build_order').value=='rate_difference'
     content='\n'.join(element.value for element in app.markdown)
     for phrase in ('全部阵容','未限定基础条件','准确补丁','方便样本','非随机','因果','DA_','·'):
         assert phrase not in content

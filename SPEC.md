@@ -102,23 +102,42 @@ ascending. Localized names and rounding never affect ordering. Trait/item rankin
 use per-board presence; champion rankings use per-champion-board presence.
 
 For a chosen champion, recommend up to five allowed items per category by exact
-average placement ascending, support descending, ID ascending. Require n >= 30 for
-each candidate. Both standard and artifact categories are evaluated separately.
+average placement ascending, support descending, ID ascending. Require n >= 10 for
+each candidate. An opt-in small-sample switch lowers the floor to 5 and marks rows
+with n in 5..9. Both standard and artifact categories are evaluated separately and
+shown in full-width tabs. General leaderboards retain their default support of 30.
 
 With an optional standard item equipped, first select boards where that champion
-holds it. Require at least 30 such boards. For each other candidate, require both
-items on the same copy and at least 30 qualifying boards for that pair. Exclude the
+holds it. Require at least the selected support floor (10, or 5 when opted in).
+For each other candidate, require both items on the same copy and the same support
+floor for that pair. Exclude the
 selected item itself. Sort the resulting pair cohorts by mean rank and return at
 most five per category. This ranks pairs against each other; it does not impose an
 additional improvement-over-baseline test. Repeated copies/equipment have no extra
 weight. All star levels are pooled; final-board items do not reveal when an item
 was crafted or whether some equipment was temporarily granted by game effects.
 
-With no eligible candidate, show the requested insufficient-data state; an empty
-category stays empty. The phrase discouraging crafting under insufficient support
-is a product recommendation rule, not statistical evidence that the item is weak.
-No fallback pads a top-five list. The UI's optional equipment dropdown contains
-only standard items. Chinese/English switches preserve current view and selection.
+If a category has no eligible pair, explicitly show its insufficient-pair message
+and switch that category to a labeled single-item reference for the same champion,
+excluding the selected item. Use the same support floor and at most five actual
+single-item results. This is not a pair estimate; an empty single-item reference
+also stays empty. The optional item remains selected. A category with actual
+qualifying pairs continues to show pairs even when the other tab falls back.
+
+Each equipment result carries its actual reference cohort's integer summary.
+Without a selected item, reference = every board containing that champion. With
+selected A, reference = boards where that champion holds A. Candidate B uses the
+same-copy A+B cohort. Top-four change = candidate top-four count / candidate n
+minus reference top-four count / reference n. Display percentage points, rounded
+only for presentation. The reference includes boards that also contain B; this is
+not a present-versus-absent contrast. A single-item fallback resets its reference to
+the whole champion cohort, not the unsupported equipped-item condition.
+
+Recommendation order can be mean rank ascending or change descending, with support
+descending and exact ID ascending as tie-breakers. Use exact rational arithmetic
+for either order. No missing or zero-support reference is assigned a fake rate.
+The optional dropdown contains only standard items. Language switches preserve
+view, champion, equipped item, support switch and recommendation order.
 
 ### Reproduction and limits
 
@@ -165,8 +184,9 @@ is made. Namespaces prevent equal trait/item text from colliding.
 
 `scripts/evaluate_builds.py` writes private verification and benchmark JSON. It
 checks every champion with a finite mix of absent/all, rare/common singles and
-actual same-copy pairs; recommendation ordering is checked for up to 12 spread
-champions. It measures the same deterministic query batch at quarter/half/full
+actual same-copy pairs; recommendation ordering and reference summaries under both
+support floors and both orders are checked for up to 12 spread champions. It
+measures the same deterministic query batch at quarter/half/full
 complete-match prefixes. Median warm batches, separate construction cost, no result
 cache; parsing is outside timing. Timing depends on hardware and mix. The scan
 still works at this scale; one isolated query can favor the simpler scan after

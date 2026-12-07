@@ -84,3 +84,28 @@ def test_equipment_eval_passes_and_rejects_cross_copy_union(units,monkeypatch):
     monkeypatch.setattr(build_evaluation,'ChampionEngine',MergesCopies)
     with pytest.raises(ValueError,match='different observations'):
         build_evaluation.verify_builds(units,taxonomy)
+
+
+@pytest.mark.parametrize('engine_class',[ChampionEngine,ScanChampionEngine])
+def test_change_uses_the_current_champion_and_equipped_item_baseline(units,engine_class):
+    engine=engine_class(units)
+    rows=engine.recommend('A',{'X','Y','Z'},equipped='X',minimum=1,order_by='rate_difference')
+    assert [row.identifier for row in rows]==['Z','Y']
+    assert rows[0].baseline.sample_count==4
+    assert rows[0].baseline.top4_count==3
+    assert rows[0].rate_difference==pytest.approx(.25)
+    assert rows[1].rate_difference==pytest.approx(-.25)
+    assert rows[0].to_dict()['top4_rate_difference']==pytest.approx(.25)
+    unfiltered=engine.recommend('A',{'X'},minimum=1)[0]
+    assert unfiltered.baseline.sample_count==6
+    assert unfiltered.rate_difference==pytest.approx(.75-4/6)
+
+
+@pytest.mark.parametrize('engine_class',[ChampionEngine,ScanChampionEngine])
+def test_ten_sample_default_and_opt_in_five_sample_floor(engine_class):
+    records=tuple(ChampionBoard(f'TEST{i}',1 if i<5 else 6,'A',
+                 (frozenset({'RARE','COMMON'} if i<5 else {'COMMON'}),)) for i in range(10))
+    engine=engine_class(records)
+    assert [r.identifier for r in engine.recommend('A',{'RARE','COMMON'})]==['COMMON']
+    assert [r.identifier for r in engine.recommend('A',{'RARE','COMMON'},minimum=5)]==['RARE','COMMON']
+    assert engine.recommend('A',{'RARE'},minimum=6)==()

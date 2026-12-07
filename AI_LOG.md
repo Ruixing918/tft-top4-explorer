@@ -59,3 +59,15 @@ Concise entries summarize the principal assistance and design decisions.
   of collecting more data. Changed recommendation counting to same-copy equipment,
   added an independent scan and cross-owner/cross-copy falsification cases, and
   updated offline reproduction to require the four-file snapshot.
+
+## 2026-12-07 - Sparse equipment queries and rate changes
+
+- The user requested one implemented revision after reviewing sparse low-cost
+  champion coverage. Kept the existing real snapshot and changed recommendation
+  support from 30 to 10, with an explicit 5-9-board opt-in marker.
+- Restored top-four changes with an explicit cohort baseline and exact sorting.
+  Changed empty pair results to labeled same-champion single-item references;
+  reset their baseline and removed unsupported crafting judgments. Used full-width
+  item-category tabs so the added change column remains readable.
+- Added hand-calculated baseline/sort/fallback checks and extended independent
+  scan verification to both support floors and ranking orders.

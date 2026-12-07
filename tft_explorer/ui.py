@@ -42,9 +42,9 @@ def snapshot_signature(path):
 
 
 @st.cache_resource(show_spinner=False,max_entries=2)
-def load_resources(path,content_signature):
+def load_resources(path,content_signature,behavior_version):
     """Reuse only verified board and per-champion equipment indexes."""
-    if len(content_signature)!=64:
+    if len(content_signature)!=64 or behavior_version!=2:
         raise ValueError('Invalid cache signature.')
     dataset=load_snapshot(Path(path))
     units,manifest=load_units(Path(path),dataset)
@@ -63,16 +63,23 @@ def _choice(widget,label,options,*,key,index=0,**kwargs):
     return widget(label,options,index=selected,key=key,**kwargs)
 
 
-def _table(rows,text):
-    frame=pd.DataFrame([{
+def _table(rows,text,*,differences=None,mark_small=False):
+    values=[{
         text('position'):i,text('feature'):name,text('sample_n'):summary.sample_count,
         text('top4'):summary.top4_rate*100,text('average'):summary.average_placement,
-    } for i,(name,summary) in enumerate(rows,1)])
+    } for i,(name,summary) in enumerate(rows,1)]
+    for i,(_,summary) in enumerate(rows):
+        if differences is not None:
+            values[i][text('rate_change')]=None if differences[i] is None else differences[i]*100
+        if mark_small:
+            values[i][text('sample_status')]=text('small_sample') if summary.sample_count<10 else ''
+    frame=pd.DataFrame(values)
     st.dataframe(frame,hide_index=True,use_container_width=True,column_config={
         text('position'):st.column_config.NumberColumn(format='%d',width='small'),
         text('sample_n'):st.column_config.NumberColumn(format='%d'),
         text('top4'):st.column_config.NumberColumn(format='%.1f%%'),
         text('average'):st.column_config.NumberColumn(format='%.2f'),
+        text('rate_change'):st.column_config.NumberColumn(format='%+.1f'),
     })
 
 
@@ -112,19 +119,28 @@ def _build_page(builds,catalog,taxonomy,language,text):
     options=[None]+sorted(taxonomy.ordinary,key=lambda value:catalog.name(FeatureKey('item',value),language))
     equipped=_choice(st.selectbox,text('equipped'),options,key='build_equipped',
                      format_func=lambda value:text('none') if value is None else catalog.name(FeatureKey('item',value),language))
-    ordinary=builds.recommend(champion,taxonomy.ordinary,equipped)
-    artifacts=builds.recommend(champion,taxonomy.artifacts,equipped)
-    if not ordinary and not artifacts:
-        st.info(text('not_recommended') if equipped else text('insufficient'))
-        return
-    st.markdown('#### '+text('paired' if equipped else 'recommended'))
-    for column,group,rows in zip(st.columns(2),('ordinary','artifact'),(ordinary,artifacts)):
-        with column:
-            st.markdown('##### '+text(group))
+    controls=st.columns([2,1])
+    order=_choice(controls[0].selectbox,text('sort'),['average_placement','rate_difference'],
+                  format_func=text,key='build_order')
+    small=controls[1].checkbox(text('show_small'),value=_starting('build_small',False),key='build_small')
+    minimum=5 if small else 10
+    for tab,group in zip(st.tabs([text('ordinary'),text('artifact')]),('ordinary','artifact')):
+        with tab:
+            allowed=taxonomy.items(group)
+            rows=builds.recommend(champion,allowed,equipped,minimum=minimum,order_by=order)
+            fallback=bool(equipped and not rows)
+            if fallback:
+                rows=builds.recommend(champion,allowed-{equipped},minimum=minimum,order_by=order)
+                if rows:
+                    st.info(text('pair_insufficient'))
+            st.markdown('#### '+text('single_reference' if fallback else ('paired' if equipped else 'recommended')))
             if rows:
-                _table([(catalog.name(FeatureKey('item',row.identifier),language),row.summary) for row in rows],text)
+                st.caption(f"{text('baseline_rate')}: {rows[0].baseline.top4_rate*100:.1f}%")
+                _table([(catalog.name(FeatureKey('item',row.identifier),language),row.summary) for row in rows],text,
+                       differences=[row.rate_difference for row in rows],
+                       mark_small=any(row.summary.sample_count<10 for row in rows))
             else:
-                st.info(text('group_insufficient'))
+                st.info(text('both_insufficient') if fallback else text('group_insufficient'))
 
 
 def main():
@@ -151,7 +167,7 @@ def main():
     try:
         signature=snapshot_signature(path)
         with st.spinner(text('loading')):
-            _,engine,builds,_=load_resources(str(path.resolve()),signature)
+            _,engine,builds,_=load_resources(str(path.resolve()),signature,2)
         catalog=FeatureCatalog.from_file(ROOT/'data/catalog/features.json')
         taxonomy=GameTaxonomy.from_file(ROOT/'data/catalog/classification.json')
     except (OSError,ValueError,KeyError,TypeError):

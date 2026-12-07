@@ -42,11 +42,14 @@ def verify_builds(records,taxonomy):
         equipped=ordinary[0] if ordinary else None
         for allowed in (taxonomy.ordinary,taxonomy.artifacts):
             for current in (None,equipped):
-                if indexed.recommend(champion,allowed,current)!=scan.recommend(champion,allowed,current):
-                    raise ValueError('Equipment recommendation order differs from independent scan.')
-                checks+=1
+                for minimum in (5,10):
+                    for order in ('average_placement','rate_difference'):
+                        options=dict(minimum=minimum,order_by=order)
+                        if indexed.recommend(champion,allowed,current,**options)!=scan.recommend(champion,allowed,current,**options):
+                            raise ValueError('Equipment recommendation order differs from independent scan.')
+                        checks+=1
     return {'status':'passed','champion_count':len(champions),'query_checks':len(cases),
-            'recommendation_checks':checks,'limits':'finite rare/common singles and same-copy pairs; recommendations checked for up to 12 spread champions'}
+            'recommendation_checks':checks,'limits':'finite rare/common singles and same-copy pairs; both support floors and mean/change orders checked for up to 12 spread champions'}
 
 
 def benchmark_builds(records,repeats=3):

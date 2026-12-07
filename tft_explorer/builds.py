@@ -37,14 +37,25 @@ class ChampionBoard:
 
 @dataclass(frozen=True)
 class BuildResult:
-    """A ranked champion or equipment ID with exact integer placement totals."""
+    """Exact result totals and, for equipment, its actual comparison cohort."""
 
     identifier: str
     summary: PlacementSummary
     cohort_size: int
+    baseline: PlacementSummary | None = None
+
+    @property
+    def rate_difference(self):
+        if not self.baseline or not self.baseline.sample_count or not self.summary.sample_count:
+            return None
+        return float(Fraction(self.summary.top4_count,self.summary.sample_count)
+                     - Fraction(self.baseline.top4_count,self.baseline.sample_count))
 
     def to_dict(self):
-        return {'identifier': self.identifier, **self.summary.to_dict(), 'cohort_size': self.cohort_size}
+        result={'identifier': self.identifier, **self.summary.to_dict(), 'cohort_size': self.cohort_size}
+        if self.baseline is not None:
+            result.update(baseline=self.baseline.to_dict(),top4_rate_difference=self.rate_difference)
+        return result
 
 
 def _summary(records, ids):
@@ -62,6 +73,11 @@ def _order(row, order):
         primary = -Fraction(s.top4_count, s.sample_count)
     elif order == 'sample_count':
         primary = -s.sample_count
+    elif order == 'rate_difference':
+        if row.baseline is None or not row.baseline.sample_count:
+            raise ValueError('Rate difference requires a nonempty comparison cohort.')
+        primary = -(Fraction(s.top4_count,s.sample_count)
+                    - Fraction(row.baseline.top4_count,row.baseline.sample_count))
     else:
         raise ValueError('Unsupported ranking order.')
     return primary, -s.sample_count, row.identifier
@@ -116,9 +132,11 @@ class ChampionEngine:
                 rows.append(BuildResult(champion,summary,boards))
         return tuple(sorted(rows,key=lambda row:_order(row,order)))
 
-    def recommend(self, champion, allowed, equipped=None, minimum=30, limit=5):
+    def recommend(self, champion, allowed, equipped=None, minimum=10, limit=5, order_by='average_placement'):
         if type(minimum) is not int or minimum < 1 or type(limit) is not int or limit < 1:
             raise ValueError('Positive support and result limit required.')
+        if order_by not in ('average_placement','rate_difference'):
+            raise ValueError('Unsupported equipment ranking order.')
         base = self.summary(champion, (equipped,) if equipped else ())
         if base.sample_count < minimum:
             return ()
@@ -128,8 +146,8 @@ class ChampionEngine:
                 continue
             summary = self.summary(champion, (equipped,item) if equipped else (item,))
             if summary.sample_count >= minimum:
-                rows.append(BuildResult(item,summary,base.sample_count))
-        return tuple(sorted(rows,key=lambda row:_order(row,'average_placement'))[:limit])
+                rows.append(BuildResult(item,summary,base.sample_count,base))
+        return tuple(sorted(rows,key=lambda row:_order(row,order_by))[:limit])
 
 
 class ScanChampionEngine:
@@ -151,7 +169,11 @@ class ScanChampionEngine:
                 bins[record.placement-1]+=1
         return PlacementSummary(sum(bins),sum(bins[:4]),sum((i+1)*n for i,n in enumerate(bins)),tuple(bins))
 
-    def recommend(self, champion, allowed, equipped=None, minimum=30, limit=5):
+    def recommend(self, champion, allowed, equipped=None, minimum=10, limit=5, order_by='average_placement'):
+        if type(minimum) is not int or minimum<1 or type(limit) is not int or limit<1:
+            raise ValueError('Positive support and result limit required.')
+        if order_by not in ('average_placement','rate_difference'):
+            raise ValueError('Unsupported equipment ranking order.')
         base=self.summary(champion,(equipped,) if equipped else ())
         if base.sample_count < minimum:
             return ()
@@ -161,7 +183,13 @@ class ScanChampionEngine:
                 continue
             value=self.summary(champion,(item,equipped) if equipped else (item,))
             if value.sample_count>=minimum:
-                rows.append(BuildResult(item,value,base.sample_count))
-        rows.sort(key=lambda row:(Fraction(row.summary.placement_sum,row.summary.sample_count),
-                                  -row.summary.sample_count,row.identifier))
+                rows.append(BuildResult(item,value,base.sample_count,base))
+        if order_by=='average_placement':
+            key=lambda row:(Fraction(row.summary.placement_sum,row.summary.sample_count),
+                            -row.summary.sample_count,row.identifier)
+        else:
+            reference=Fraction(base.top4_count,base.sample_count)
+            key=lambda row:(reference-Fraction(row.summary.top4_count,row.summary.sample_count),
+                            -row.summary.sample_count,row.identifier)
+        rows.sort(key=key)
         return tuple(rows[:limit])

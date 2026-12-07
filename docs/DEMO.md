@@ -11,7 +11,10 @@ an already completed video. Keep credentials and raw account responses closed.
 2. Champion recommendation: select a champion and show the standard/artifact
    top-five lists. Items are actually on that champion, not merely on its team.
 3. Equipped-item query: choose one standard item already held. Show how the best
-   same-copy item combinations change. Insufficient samples yield no recommendation.
+   same-copy item combinations change. Read one percentage-point change against
+   the displayed reference rate. Switch mean/change order and the small-sample
+   option. Insufficient pairs are labeled and fall back to single-item references;
+   explain that those rows do not describe the selected pair.
 
 The three interactions are within two navigation entries. Explain that multiple
 copies of one champion count once per board; separate copies do not create pairs.

@@ -1,5 +1,15 @@
 # Completion iterations - December 7, 2026
 
+## Current refinement - sparse queries and top-four change
+
+- Equipment recommendations use support 10 by default and optional support 5,
+  marking 5-9-board rows as small samples; leaderboard support remains 30.
+- Pair-empty categories show labeled single-item references, without judging an
+  unsupported item as bad or presenting single-item rates as pair performance.
+- Added cohort-aware top-four change in percentage points and exact change sorting.
+  A fallback restores the whole-champion reference; the equipped item remains selected.
+- Standard/artifact lists use full-width tabs. No new matches were collected.
+
 ## Current revision - player-directed champion builds
 
 - Replaced repeated provenance/caveat banners with a short game introduction and
