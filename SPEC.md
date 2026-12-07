@@ -3,8 +3,8 @@
 **Status: development specification, December 7, 2026.** Scoped batch collection,
 deduplication, bounded participant-history discovery, checkpoints, offline
 snapshots, indexed rankings/details/queries/comparisons, an independent scan,
-and correctness/performance evaluation are implemented. The CLI exposes the three
-exploration modes. Streamlit and final hand-in checks remain future work.
+and correctness/performance evaluation are implemented. Both CLI and bilingual
+Streamlit expose the three exploration modes. Final hand-in checks remain.
 
 ## 1. Purpose, inputs, outputs, and limits
 
@@ -19,7 +19,7 @@ available for access checks but EUW records will not be mixed into the NA analys
 Inputs: locally cached Riot match JSON. An identifier-free real specimen is kept
 locally for inspection; the public repository contains collector code and synthetic
 demo/test data, not real participant payloads or real-match progress evidence.
-Implemented CLI outputs, also planned for Streamlit: (1) trait/item rankings,
+Implemented CLI/Streamlit outputs: (1) trait/item rankings,
 (2) searchable feature details with placement distribution, and (3) combined
 filters and cohort comparisons. Combined queries exercise the inverted index.
 
@@ -42,6 +42,13 @@ discovered players; each invocation also has configurable API-call/player limits
   lookup. Account identifiers are used for collection, not shown in analysis.
 - **Riot TFT Match API v1:** fetch recent IDs and full match responses through the
   `americas` routing host. Real data, not generated observations, populate results.
+- **Public Riot Data Dragon names:** complete trait/item catalogs for release
+  `16.23.1` in `en_US` and `zh_CN`, bundled under `data/catalog/`. Exact `id`/`name`
+  pairs label features without changing observations or merging IDs. Images are
+  not fetched. Source URLs, versions, assembly time, and semantic hashes record
+  provenance. Missing names fall back to IDs; duplicate names retain ID qualifiers.
+  The display release does not establish a match's exact patch. Public catalogs
+  retain all source entries, not just features observed in the private sample.
 - Documentation: <https://developer.riotgames.com/api-details/tft-match-v1>
   and <https://developer.riotgames.com/docs/portal>.
 - Raw responses remain local under `data/raw/`; each downloaded match has a
@@ -65,10 +72,9 @@ discovered players; each invocation also has configurable API-call/player limits
 The current conservative gate rejects a whole match when any participant has
 missing/empty units or traits, malformed relevant fields, or numeric-only item
 IDs without usable names. Such exclusions can remove legitimate unusual boards;
-they are not proof that the match itself was invalid. The batch collector will
-report excluded counts and reasons. Unsupported fields are never filled with
-invented observations. Unknown feature IDs remain visible as IDs; future friendly
-labels must not merge distinct IDs.
+they are not proof that the match itself was invalid. The batch collector records
+excluded counts and reasons. Unsupported fields are never filled with invented
+observations. Unknown feature IDs remain IDs; display labels never merge IDs.
 
 ### Observation and counting rules
 
@@ -110,7 +116,7 @@ descriptive and do not imply equipment causes the observed difference.
 
 `freeze` creates a snapshot from exactly the accepted collection catalog, while
 `verify-data` loads it without a live key or network request. Analysis commands use
-this loader by default; Streamlit will do the same. Synthetic fixtures remain a
+this loader by default, as does Streamlit. Synthetic fixtures remain a
 separate test/demo track and never replace missing analysis data.
 
 The implemented snapshot package contains normalized real records, a schema version,
@@ -122,8 +128,9 @@ be checked before final hand-in. Public fetching code remains the alternate path
 for refreshing data, not the only way to reproduce submitted results.
 
 README instructions specify how to place/extract the snapshot in ignored
-`data/local/` and verify it. This stage uses Python's standard library; pinned
-Streamlit dependencies and interface startup instructions will be added later.
+`data/local/` and verify it. Snapshot/CLI paths use Python's standard library.
+Streamlit dependencies are pinned in `requirements.txt`; README provides install,
+test, and interface-start commands.
 Integrity and schema checks fail when data is missing or altered. Expected global
 counts and per-feature sample/top-four counts and placement sums are frozen in
 the private manifest and checked on load. `verify-analysis` also creates a stable
@@ -136,6 +143,30 @@ Timing measurements may vary by hardware and are not expected to match exactly.
 The initial one-match local specimen is only an access check. The submitted
 snapshot must be made from the completed collection; grader access and final
 interface/ranking reproduction remain checks for final hand-in.
+
+### Streamlit behavior
+
+The sidebar selects rankings, feature details, or combined filters/comparison.
+Base trait/item filters apply across modes; constraints are AND on the same board.
+Ranking search and the unit-specific-trait display filter apply before the shown
+top k, without changing the base cohort or rates. The suffix filter identifies
+only trait IDs ending `_UniqueTrait`; item types are not automatically classified
+or merged. Charts format backend statistics for display. Comparisons show both
+sample sizes, within-group placement proportions, and differences in percentage
+points; empty groups cannot produce a difference.
+
+The interface defaults to Simplified Chinese and also supports English. Language
+switches preserve active view, folder, and filters. Missing/corrupt real data shows
+recovery instructions rather than a synthetic fallback. Missing public names show
+IDs. Real-result JSON downloads are local outputs, not public uploads.
+
+`st.cache_resource` reuses a verified dataset and read-only query index. Its key
+hashes actual manifest/record bytes; same-size/same-mtime changes invalidate and
+revalidate the data. Query methods do not mutate the shared resource; at most two
+dataset resources are retained. Names are read locally on rerun. The app binds
+to loopback and makes no runtime Riot/CDN requests. UI tests cover support/kind/base
+filters, conditional detail/comparison, empty groups, localization state, and cache
+invalidation; they use explicitly invented fixtures, not the real study sample.
 
 ## 3. DS&A decision, alternative, and complexity
 

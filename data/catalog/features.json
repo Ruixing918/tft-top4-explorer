@@ -1,0 +1,925 @@
+{
+  "assembled_at_utc": "2026-12-07T10:08:20.702682+00:00",
+  "documentation": "https://developer.riotgames.com/docs/tft#data-dragon",
+  "items": {
+    "DA_AdaptiveHelm": {
+      "en": "Adaptive Helm",
+      "zh": "适应性头盔"
+    },
+    "DA_AdaptiveHelm_Radiant": {
+      "en": "Radiant Adaptive Helm",
+      "zh": "光明版适应性头盔"
+    },
+    "DA_Arcanist19_Emblem": {
+      "en": "Arcanist Emblem",
+      "zh": "法师纹章"
+    },
+    "DA_ArchangelsStaff": {
+      "en": "Archangel's Staff",
+      "zh": "大天使之杖"
+    },
+    "DA_ArchangelsStaffRadiant": {
+      "en": "Radiant Archangel's Staff",
+      "zh": "光明版大天使之杖"
+    },
+    "DA_Artifact_AegisOfDawn": {
+      "en": "Aegis of Dawn",
+      "zh": "黎明圣盾"
+    },
+    "DA_Artifact_AegisOfDusk": {
+      "en": "Aegis of Dusk",
+      "zh": "黄昏圣盾"
+    },
+    "DA_Artifact_BlightingJewel": {
+      "en": "Blighting Jewel",
+      "zh": "枯萎珠宝"
+    },
+    "DA_Artifact_CappaJuice": {
+      "en": "Cappa Juice",
+      "zh": "帽子饮品"
+    },
+    "DA_Artifact_Dawncore": {
+      "en": "Dawncore",
+      "zh": "黎明核心"
+    },
+    "DA_Artifact_DeathsDefiance": {
+      "en": "Death's Defiance",
+      "zh": "死亡蔑视"
+    },
+    "DA_Artifact_EternalPact": {
+      "en": "Eternal Pact",
+      "zh": "永恒契约"
+    },
+    "DA_Artifact_Fishbones": {
+      "en": "Fishbones",
+      "zh": "鱼骨头"
+    },
+    "DA_Artifact_ForbiddenIdol": {
+      "en": "Forbidden Idol",
+      "zh": "禁忌雕像"
+    },
+    "DA_Artifact_GamblersBlade": {
+      "en": "Gambler's Blade",
+      "zh": "投机者之刃"
+    },
+    "DA_Artifact_GoldCollector": {
+      "en": "Gold Collector",
+      "zh": "金币收集者"
+    },
+    "DA_Artifact_HellfireHatchet": {
+      "en": "Hellfire Hatchet",
+      "zh": "恶火小斧"
+    },
+    "DA_Artifact_HorizonFocus": {
+      "en": "Horizon Focus",
+      "zh": "视界专注"
+    },
+    "DA_Artifact_Hullcrusher": {
+      "en": "Hullcrusher",
+      "zh": "碎舰者"
+    },
+    "DA_Artifact_InfinityForce": {
+      "en": "Infinity Force",
+      "zh": "三相之力"
+    },
+    "DA_Artifact_LichBane": {
+      "en": "Lich Bane",
+      "zh": "巫妖之祸"
+    },
+    "DA_Artifact_LightshieldCrest": {
+      "en": "Lightshield Crest",
+      "zh": "光盾徽章"
+    },
+    "DA_Artifact_LudensTempest": {
+      "en": "Luden's Tempest",
+      "zh": "卢登的激荡"
+    },
+    "DA_Artifact_Manazane": {
+      "en": "Manazane",
+      "zh": "魔蕴"
+    },
+    "DA_Artifact_Mittens": {
+      "en": "Mittens",
+      "zh": "连指手套"
+    },
+    "DA_Artifact_MogulsMail": {
+      "en": "Mogul's Mail",
+      "zh": "大亨之铠"
+    },
+    "DA_Artifact_NavoriFlickerblade": {
+      "en": "Flickerblades",
+      "zh": "纳沃利烁刃"
+    },
+    "DA_Artifact_RapidFireCannon": {
+      "en": "Rapid Firecannon",
+      "zh": "疾射火炮"
+    },
+    "DA_Artifact_SeekersArmguard": {
+      "en": "Seeker's Armguard",
+      "zh": "探索者的护臂"
+    },
+    "DA_Artifact_SilvermereDawn": {
+      "en": "Silvermere Dawn",
+      "zh": "密银黎明"
+    },
+    "DA_Artifact_StatikkShiv": {
+      "en": "Statikk Shiv",
+      "zh": "斯塔缇克电刃"
+    },
+    "DA_Artifact_TheIndomitable": {
+      "en": "The Indomitable",
+      "zh": "顽强不屈"
+    },
+    "DA_Artifact_TitanicHydra": {
+      "en": "Titanic Hydra",
+      "zh": "巨型九头蛇"
+    },
+    "DA_Artifact_VoidGauntlet": {
+      "en": "Void Gauntlet",
+      "zh": "虚空护手"
+    },
+    "DA_Artifact_WitsEnd": {
+      "en": "Wit's End",
+      "zh": "智慧末刃"
+    },
+    "DA_Artifact_ZhonyasParadox": {
+      "en": "Zhonya's Paradox",
+      "zh": "中娅悖论"
+    },
+    "DA_Bard19_UniqueItem": {
+      "en": "Bard's Horn of the Traveler",
+      "zh": "巴德的旅者号角"
+    },
+    "DA_Bloodthirster": {
+      "en": "Bloodthirster",
+      "zh": "饮血剑"
+    },
+    "DA_BloodthirsterRadiant": {
+      "en": "Radiant Bloodthirster",
+      "zh": "光明版饮血剑"
+    },
+    "DA_BlueBuff": {
+      "en": "Blue Buff",
+      "zh": "蓝霸符"
+    },
+    "DA_BlueBuffRadiant": {
+      "en": "Radiant Blue Buff",
+      "zh": "光明版蓝霸符"
+    },
+    "DA_Bodyguard19_Emblem": {
+      "en": "Bodyguard Emblem",
+      "zh": "护卫纹章"
+    },
+    "DA_BrambleVest": {
+      "en": "Bramble Vest",
+      "zh": "棘刺背心"
+    },
+    "DA_BrambleVestRadiant": {
+      "en": "Radiant Bramble Vest",
+      "zh": "光明版棘刺背心"
+    },
+    "DA_ChaliceOfPower": {
+      "en": "Chalice of Power",
+      "zh": "能量圣杯"
+    },
+    "DA_Choreographer19_Emblem": {
+      "en": "Choreographer Emblem",
+      "zh": "编舞师纹章"
+    },
+    "DA_Component_BFSword": {
+      "en": "B.F. Sword",
+      "zh": "暴风大剑"
+    },
+    "DA_Component_ChainVest": {
+      "en": "Chain Vest",
+      "zh": "锁子甲"
+    },
+    "DA_Component_FryingPan": {
+      "en": "Frying Pan",
+      "zh": "金锅锅"
+    },
+    "DA_Component_GiantsBelt": {
+      "en": "Giant's Belt",
+      "zh": "巨人腰带"
+    },
+    "DA_Component_NeedlesslyLargeRod": {
+      "en": "Needlessly Large Rod",
+      "zh": "无用大棒"
+    },
+    "DA_Component_NegatronCloak": {
+      "en": "Negatron Cloak",
+      "zh": "负极斗篷"
+    },
+    "DA_Component_RecurveBow": {
+      "en": "Recurve Bow",
+      "zh": "反曲之弓"
+    },
+    "DA_Component_SparringGloves": {
+      "en": "Sparring Gloves",
+      "zh": "拳套"
+    },
+    "DA_Component_Spatula": {
+      "en": "Spatula",
+      "zh": "金铲铲"
+    },
+    "DA_Component_TearOfTheGoddess": {
+      "en": "Tear Of The Goddess",
+      "zh": "女神之泪"
+    },
+    "DA_Consumable_ChampionDuplicator": {
+      "en": "Champion Duplicator",
+      "zh": "英雄复制器"
+    },
+    "DA_Consumable_GoldenItemRemover": {
+      "en": "Golden Item Remover",
+      "zh": "金制装备拆卸器"
+    },
+    "DA_Consumable_ItemRemover": {
+      "en": "Item Remover",
+      "zh": "装备拆卸器"
+    },
+    "DA_Consumable_LesserChampionDuplicator": {
+      "en": "Lesser Champion Duplicator",
+      "zh": "次级英雄复制器"
+    },
+    "DA_Crownguard": {
+      "en": "Crownguard",
+      "zh": "冕卫"
+    },
+    "DA_CrownguardRadiant": {
+      "en": "Prismatic Crownguard",
+      "zh": "棱彩版冕卫"
+    },
+    "DA_Deathblade": {
+      "en": "Deathblade",
+      "zh": "死亡之刃"
+    },
+    "DA_DeathbladeRadiant": {
+      "en": "Radiant Deathblade",
+      "zh": "光明版死亡之刃"
+    },
+    "DA_DemonVision19_Emblem": {
+      "en": "Rock Emblem",
+      "zh": "摇滚恶魔纹章"
+    },
+    "DA_DragonsClaw": {
+      "en": "Dragon's Claw",
+      "zh": "巨龙之爪"
+    },
+    "DA_DragonsClawRadiant": {
+      "en": "Radiant Dragon's Claw",
+      "zh": "光明版巨龙之爪"
+    },
+    "DA_EdgeOfNight": {
+      "en": "Edge of Night",
+      "zh": "夜之锋刃"
+    },
+    "DA_EdgeOfNightRadiant": {
+      "en": "Radiant Edge of Night",
+      "zh": "光明版夜之锋刃"
+    },
+    "DA_Evenshroud": {
+      "en": "Evenshroud",
+      "zh": "薄暮法袍"
+    },
+    "DA_EvenshroudRadiant": {
+      "en": "Radiant Evenshroud",
+      "zh": "光明版薄暮法袍"
+    },
+    "DA_Frontman19_Emblem": {
+      "en": "Frontman Emblem",
+      "zh": "主唱纹章"
+    },
+    "DA_GargoyleStoneplate": {
+      "en": "Gargoyle Stoneplate",
+      "zh": "石像鬼石板甲"
+    },
+    "DA_GargoyleStoneplate_Radiant": {
+      "en": "Radiant Gargoyle Stoneplate",
+      "zh": "光明版石像鬼石板甲"
+    },
+    "DA_GiantSlayer": {
+      "en": "Giant Slayer",
+      "zh": "巨人杀手"
+    },
+    "DA_GiantSlayer_Radiant": {
+      "en": "Radiant Giant Slayer",
+      "zh": "光明版巨人杀手"
+    },
+    "DA_GuinsoosRageblade": {
+      "en": "Guinsoo's Rageblade",
+      "zh": "鬼索的狂暴之刃"
+    },
+    "DA_GuinsoosRagebladeRadiant": {
+      "en": "Radiant Guinsoo's Rageblade",
+      "zh": "光明版鬼索的狂暴之刃"
+    },
+    "DA_HandOfJustice": {
+      "en": "Hand Of Justice",
+      "zh": "正义之手"
+    },
+    "DA_HandOfJusticeRadiant": {
+      "en": "Radiant Hand of Justice",
+      "zh": "光明版正义之手"
+    },
+    "DA_Heartsteel19_Emblem": {
+      "en": "Heartsteel Emblem",
+      "zh": "心之钢纹章"
+    },
+    "DA_Heartsteel19_PrismaticQuestItem": {
+      "en": "Heartsteel Prismatic Quest",
+      "zh": "【心之钢】棱彩任务"
+    },
+    "DA_Heavenscale19_DangerousItem": {
+      "en": "Scroll of The Beast",
+      "zh": "异兽绘卷"
+    },
+    "DA_Heavenscale19_HeavenlyPrayer": {
+      "en": "Scroll of Heavenly Prayer",
+      "zh": "天祈绘卷"
+    },
+    "DA_HextechGunblade": {
+      "en": "Hextech Gunblade",
+      "zh": "海克斯科技枪刃"
+    },
+    "DA_HextechGunbladeRadiant": {
+      "en": "Radiant Hextech Gunblade",
+      "zh": "光明版海克斯科技枪刃"
+    },
+    "DA_Hitmaker19_Emblem": {
+      "en": "Hitmaker Emblem",
+      "zh": "音乐制作人纹章"
+    },
+    "DA_IllBeats19_Emblem": {
+      "en": "IllBeats Emblem",
+      "zh": "大触打击乐纹章"
+    },
+    "DA_InfinityEdge": {
+      "en": "Infinity Edge",
+      "zh": "无尽之刃"
+    },
+    "DA_InfinityEdgeRadiant": {
+      "en": "Radiant Infinity Edge",
+      "zh": "光明版无尽之刃"
+    },
+    "DA_IonicSpark": {
+      "en": "Ionic Spark",
+      "zh": "离子火花"
+    },
+    "DA_IonicSpark19_Emblem": {
+      "en": "Ionic Spark Emblem",
+      "zh": "离子火花纹章"
+    },
+    "DA_IonicSpark19_GreaterEncore": {
+      "en": "Encore",
+      "zh": "安可应援"
+    },
+    "DA_IonicSpark19_LargeAPConsumable": {
+      "en": "Large Hex Mix",
+      "zh": "大型海克斯组合"
+    },
+    "DA_IonicSpark19_LargeASConsumable": {
+      "en": "Large Shark Chips",
+      "zh": "大型鲨鱼薯片"
+    },
+    "DA_IonicSpark19_LargeCritConsumable": {
+      "en": "Large Purritos Bag",
+      "zh": "大型猫咪卷包"
+    },
+    "DA_IonicSpark19_LargeHPConsumable": {
+      "en": "Large SHREDDED Celery",
+      "zh": "大型芹菜碎粒"
+    },
+    "DA_IonicSpark19_LesserEncore": {
+      "en": "Small Encore",
+      "zh": "小型安可应援"
+    },
+    "DA_IonicSpark19_PrismaticQuestItem": {
+      "en": "Ionic Spark Prismatic Quest",
+      "zh": "【离子火花】棱彩任务"
+    },
+    "DA_IonicSpark19_SmallADConsumable": {
+      "en": "Fearless Charm",
+      "zh": "无畏护符"
+    },
+    "DA_IonicSpark19_SmallAPConsumable": {
+      "en": "Passion Charm",
+      "zh": "热情护符"
+    },
+    "DA_IonicSpark19_SmallASConsumable": {
+      "en": "Energetic Charm",
+      "zh": "元气护符"
+    },
+    "DA_IonicSpark19_SmallCritConsumable": {
+      "en": "Lucky Charm",
+      "zh": "幸运护符"
+    },
+    "DA_IonicSpark19_SmallHPConsumable": {
+      "en": "Joyous Charm",
+      "zh": "喜悦护符"
+    },
+    "DA_IonicSparkRadiant": {
+      "en": "Radiant Ionic Spark",
+      "zh": "光明版离子火花"
+    },
+    "DA_Item_Artifact_TalismanOfAscension": {
+      "en": "Talisman of Ascension",
+      "zh": "飞升护符"
+    },
+    "DA_Jazz19_Emblem": {
+      "en": "Jazz Emblem",
+      "zh": "爵士乐纹章"
+    },
+    "DA_JeweledGauntlet": {
+      "en": "Jeweled Gauntlet",
+      "zh": "珠光护手"
+    },
+    "DA_JeweledGauntletRadiant": {
+      "en": "Radiant Jeweled Gauntlet",
+      "zh": "光明版珠光护手"
+    },
+    "DA_Juggernaut19_Emblem": {
+      "en": "Juggernaut Emblem",
+      "zh": "主宰纹章"
+    },
+    "DA_KDA19_Emblem": {
+      "en": "K/DA Emblem",
+      "zh": "K/DA纹章"
+    },
+    "DA_KDA19_PrismaticQuestItem": {
+      "en": "KDA Prismatic Quest",
+      "zh": "【KDA】棱彩任务"
+    },
+    "DA_KrakensFury": {
+      "en": "Kraken's Fury",
+      "zh": "海妖之怒"
+    },
+    "DA_KrakensFury_Radiant": {
+      "en": "Radiant Kraken's Fury",
+      "zh": "光明版海妖之怒"
+    },
+    "DA_LastWhisper": {
+      "en": "Last Whisper",
+      "zh": "最后的轻语"
+    },
+    "DA_LastWhisperRadiant": {
+      "en": "Radiant Last Whisper",
+      "zh": "光明版最后的轻语"
+    },
+    "DA_LuckyItemChest": {
+      "en": "Lucky Item Chest",
+      "zh": "幸运装备宝箱"
+    },
+    "DA_Manager19_Emblem": {
+      "en": "Manager Emblem",
+      "zh": "经纪人纹章"
+    },
+    "DA_MasterworkUpgrade": {
+      "en": "Masterwork Upgrade",
+      "zh": "杰作升级"
+    },
+    "DA_Morellonomicon": {
+      "en": "Morellonomicon",
+      "zh": "莫雷洛秘典"
+    },
+    "DA_MorellonomiconRadiant": {
+      "en": "Radiant Morellonomicon",
+      "zh": "光明版莫雷洛秘典"
+    },
+    "DA_Mosher19_Emblem": {
+      "en": "Slayer Emblem",
+      "zh": "舞者纹章"
+    },
+    "DA_NashorsTooth": {
+      "en": "Nashor's Tooth",
+      "zh": "纳什之牙"
+    },
+    "DA_NashorsToothRadiant": {
+      "en": "Radiant Nashor's Tooth",
+      "zh": "光明版纳什之牙"
+    },
+    "DA_Oceansong19_Emblem": {
+      "en": "Beach Pop Emblem",
+      "zh": "海之歌纹章"
+    },
+    "DA_Pentakill19_Emblem": {
+      "en": "Pentakill Emblem",
+      "zh": "五杀乐队纹章"
+    },
+    "DA_Pentakill19_PrismaticQuestItem": {
+      "en": "Pentakill Prismatic Quest",
+      "zh": "【五杀乐队】棱彩任务"
+    },
+    "DA_ProtectorsVow": {
+      "en": "Protector's Vow",
+      "zh": "圣盾使的誓约"
+    },
+    "DA_ProtectorsVowRadiant": {
+      "en": "Radiant Protector's Vow",
+      "zh": "光明版圣盾使的誓约"
+    },
+    "DA_Quicksilver": {
+      "en": "Quicksilver",
+      "zh": "水银"
+    },
+    "DA_QuicksilverRadiant": {
+      "en": "Radiant Quicksilver",
+      "zh": "光明版水银"
+    },
+    "DA_RabadonsDeathcap": {
+      "en": "Rabadon's Deathcap",
+      "zh": "灭世者的死亡之帽"
+    },
+    "DA_RabadonsDeathcap_Radiant": {
+      "en": "Radiant Rabadon's Deathcap",
+      "zh": "光明版灭世者的死亡之帽"
+    },
+    "DA_RadiantLuckyItemChest": {
+      "en": "Radiant Lucky Item Chest",
+      "zh": "光明版幸运装备宝箱"
+    },
+    "DA_RanduinsOmen": {
+      "en": "Randuin's Omen",
+      "zh": "兰顿之兆"
+    },
+    "DA_RedBuff": {
+      "en": "Red Buff",
+      "zh": "红霸符"
+    },
+    "DA_RedBuffRadiant": {
+      "en": "Radiant Red Buff",
+      "zh": "光明版红霸符"
+    },
+    "DA_Reforger": {
+      "en": "Reforger",
+      "zh": "装备重铸器"
+    },
+    "DA_Renegade19_Emblem": {
+      "en": "Renegade Emblem",
+      "zh": "非主流纹章"
+    },
+    "DA_ScissorSalvager": {
+      "en": "Salvager",
+      "zh": "打捞术"
+    },
+    "DA_SpearOfShojin": {
+      "en": "Spear of Shojin",
+      "zh": "朔极之矛"
+    },
+    "DA_SpearOfShojinRadiant": {
+      "en": "Radiant Spear of Shojin",
+      "zh": "光明版朔极之矛"
+    },
+    "DA_SpiritVisage": {
+      "en": "Spirit Visage",
+      "zh": "振奋盔甲"
+    },
+    "DA_SpiritVisage_Radiant": {
+      "en": "Radiant Spirit Visage",
+      "zh": "光明版振奋盔甲"
+    },
+    "DA_SteadfastHeart": {
+      "en": "Steadfast Heart",
+      "zh": "坚定之心"
+    },
+    "DA_SteadfastHeartRadiant": {
+      "en": "Radiant Steadfast Heart",
+      "zh": "光明版坚定之心"
+    },
+    "DA_SteraksGage": {
+      "en": "Sterak's Gage",
+      "zh": "斯特拉克的挑战护手"
+    },
+    "DA_SteraksGageRadiant": {
+      "en": "Radiant Sterak's Gage",
+      "zh": "光明版斯特拉克的挑战护手"
+    },
+    "DA_StrikersFlail": {
+      "en": "Striker's Flail",
+      "zh": "强袭者的链枷"
+    },
+    "DA_StrikersFlailRadiant": {
+      "en": "Radiant Striker's Flail",
+      "zh": "光明版强袭者的链枷"
+    },
+    "DA_SunfireCape": {
+      "en": "Sunfire Cape",
+      "zh": "日炎斗篷"
+    },
+    "DA_SunfireCape_Radiant": {
+      "en": "Radiant Sunfire Cape",
+      "zh": "光明版日炎斗篷"
+    },
+    "DA_Swiftstriker19_Emblem": {
+      "en": "Swiftstriker Emblem",
+      "zh": "迅击鼓手纹章"
+    },
+    "DA_TacticiansCape": {
+      "en": "Tactician's Cape",
+      "zh": "金锅铲冠冕"
+    },
+    "DA_TacticiansCrown": {
+      "en": "Tacticians Crown",
+      "zh": "金铲铲冠冕"
+    },
+    "DA_TacticiansShield": {
+      "en": "Tacticians Shield",
+      "zh": "金锅锅冠冕"
+    },
+    "DA_ThiefsGloves": {
+      "en": "Thief's Gloves",
+      "zh": "窃贼手套"
+    },
+    "DA_ThiefsGlovesRadiant": {
+      "en": "Radiant Thief's Gloves",
+      "zh": "光明版窃贼手套"
+    },
+    "DA_TitansResolve": {
+      "en": "Titan's Resolve",
+      "zh": "泰坦的坚决"
+    },
+    "DA_TitansResolve_Radiant": {
+      "en": "Radiant Titan's Resolve",
+      "zh": "光明版泰坦的坚决"
+    },
+    "DA_TrueDamage19_Emblem": {
+      "en": "True Damage Emblem",
+      "zh": "真实伤害纹章"
+    },
+    "DA_TrueDamage19_PrismaticQuestItem": {
+      "en": "True Damage Prismatic Quest",
+      "zh": "【真实伤害】棱彩任务"
+    },
+    "DA_Virtuosos19_Emblem": {
+      "en": "Classical Emblem",
+      "zh": "古典乐纹章"
+    },
+    "DA_VoidStaff": {
+      "en": "Void Staff",
+      "zh": "虚空之杖"
+    },
+    "DA_VoidStaffRadiant": {
+      "en": "Radiant Void Staff",
+      "zh": "光明版虚空之杖"
+    },
+    "DA_WarmogsArmor": {
+      "en": "Warmog's Armor",
+      "zh": "狂徒铠甲"
+    },
+    "DA_WarmogsArmorRadiant": {
+      "en": "Radiant Warmog's Armor",
+      "zh": "光明版狂徒铠甲"
+    },
+    "DA_ZZRotPortal": {
+      "en": "Zz'Rot Portal",
+      "zh": "兹若特传送门"
+    },
+    "DA_ZekesHerald": {
+      "en": "Zeke's Herald",
+      "zh": "基克的先驱"
+    },
+    "TFT_Consumable_ChampionDuplicator_I": {
+      "en": "Tiny Champion Duplicator",
+      "zh": "微型英雄复制器"
+    },
+    "TFT_Emblem_CHANGEME": {
+      "en": "Prodigy Emblem",
+      "zh": "天才纹章"
+    }
+  },
+  "provider": "Riot Data Dragon",
+  "release": "16.23.1",
+  "schema_version": 1,
+  "sources": [
+    {
+      "canonical_payload_sha256": "cf1e8422fa63b6ed76caca17919c923dd8f58bb7f4c5256723c43dd4aeb2b1a0",
+      "kind": "trait",
+      "locale": "en_US",
+      "reported_version": "16.23.1",
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/tft-trait.json"
+    },
+    {
+      "canonical_payload_sha256": "af2f777541857045168c9962a465abf465e8398906aa5adccae211c524915f0a",
+      "kind": "item",
+      "locale": "en_US",
+      "reported_version": "16.23.1",
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/tft-item.json"
+    },
+    {
+      "canonical_payload_sha256": "3d7027e7d233a45b41484ded97931f6390099672992ad97e5942bd15466e3dd2",
+      "kind": "trait",
+      "locale": "zh_CN",
+      "reported_version": "16.23.1",
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/zh_CN/tft-trait.json"
+    },
+    {
+      "canonical_payload_sha256": "20138025d6a22526f8631762bb0dccdfbd49599452a419a50d608eca22abe202",
+      "kind": "item",
+      "locale": "zh_CN",
+      "reported_version": "16.23.1",
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/zh_CN/tft-item.json"
+    }
+  ],
+  "traits": {
+    "DA_Akali_TrueDamage19_UniqueTrait": {
+      "en": "Freestyle",
+      "zh": "说唱女王"
+    },
+    "DA_Alistar19_UniqueTrait": {
+      "en": "Country",
+      "zh": "乡村音乐"
+    },
+    "DA_Amumu19_UniqueTrait": {
+      "en": "Emo",
+      "zh": "EMO"
+    },
+    "DA_Arcanist19": {
+      "en": "Arcanist",
+      "zh": "法师"
+    },
+    "DA_BaronNashor19_UniqueTrait": {
+      "en": "One Monster Band",
+      "zh": "一只怪乐团"
+    },
+    "DA_Bodyguard19": {
+      "en": "Bodyguard",
+      "zh": "护卫"
+    },
+    "DA_Choreographer19": {
+      "en": "Choreographer",
+      "zh": "编舞师"
+    },
+    "DA_Collab19": {
+      "en": "Collab",
+      "zh": "合奏"
+    },
+    "DA_DemonVision19": {
+      "en": "Rock",
+      "zh": "摇滚恶魔"
+    },
+    "DA_DrMundo19_UniqueTrait": {
+      "en": "Record Mogul",
+      "zh": "唱片大亨"
+    },
+    "DA_EDM19": {
+      "en": "EDM",
+      "zh": "电子舞曲"
+    },
+    "DA_Encore19": {
+      "en": "Encore",
+      "zh": "安可"
+    },
+    "DA_Frontman19": {
+      "en": "Frontman",
+      "zh": "主唱"
+    },
+    "DA_Garen19_UniqueTrait": {
+      "en": "Synthwave",
+      "zh": "合成器浪潮"
+    },
+    "DA_GlitterBomb19": {
+      "en": "Hyperpop",
+      "zh": "高能流行"
+    },
+    "DA_Gwen19_UniqueTrait": {
+      "en": "Melodic Heart",
+      "zh": "灵罗吉他"
+    },
+    "DA_Heartsteel19": {
+      "en": "Heartsteel",
+      "zh": "心之钢"
+    },
+    "DA_Heavenscale19": {
+      "en": "Gu Feng",
+      "zh": "国风"
+    },
+    "DA_Hitmaker19": {
+      "en": "Hitmaker",
+      "zh": "音乐制作人"
+    },
+    "DA_Illbeats19": {
+      "en": "Illbeats",
+      "zh": "大触打击乐"
+    },
+    "DA_IonicSpark19": {
+      "en": "Ionic Spark",
+      "zh": "离子火花"
+    },
+    "DA_Janna19_UniqueTrait": {
+      "en": "Windblessed",
+      "zh": "乐风仙子"
+    },
+    "DA_Jazz19": {
+      "en": "Jazz",
+      "zh": "爵士乐"
+    },
+    "DA_Juggernaut19": {
+      "en": "Juggernaut",
+      "zh": "主宰"
+    },
+    "DA_KDA19": {
+      "en": "K/DA",
+      "zh": "K/DA"
+    },
+    "DA_Malzahar19_UniqueTrait": {
+      "en": "Composer",
+      "zh": "作曲家"
+    },
+    "DA_Manager19": {
+      "en": "Manager",
+      "zh": "经纪人"
+    },
+    "DA_MissFortune19_UniqueTrait": {
+      "en": "8-Bit",
+      "zh": "8比特音乐"
+    },
+    "DA_Mosher19": {
+      "en": "Slayer",
+      "zh": "舞者"
+    },
+    "DA_MysticInstrument19": {
+      "en": "Mystical Instrument",
+      "zh": "神秘乐器"
+    },
+    "DA_Nidalee19_UniqueTrait": {
+      "en": "Mariachi",
+      "zh": "马里亚奇"
+    },
+    "DA_Nunu19_UniqueTrait": {
+      "en": "Disco",
+      "zh": "迪斯科"
+    },
+    "DA_OceanSong19": {
+      "en": "Beach Pop",
+      "zh": "海之歌"
+    },
+    "DA_Pentakill19": {
+      "en": "Pentakill",
+      "zh": "五杀乐队"
+    },
+    "DA_Prodigy19": {
+      "en": "Prodigy",
+      "zh": "天才"
+    },
+    "DA_Rakan19_UniqueTrait": {
+      "en": "Boy Band",
+      "zh": "幻翎BOYS"
+    },
+    "DA_Rell19_UniqueTrait": {
+      "en": "Beat Master",
+      "zh": "节奏大师"
+    },
+    "DA_Renegade19": {
+      "en": "Renegade",
+      "zh": "非主流"
+    },
+    "DA_RnB19": {
+      "en": "R&B",
+      "zh": "R&B"
+    },
+    "DA_Seraphine19_IndieTrait": {
+      "en": "Indie",
+      "zh": "独立音乐人"
+    },
+    "DA_Seraphine19_RisingStarTrait": {
+      "en": "Rising Star",
+      "zh": "明日新星"
+    },
+    "DA_Seraphine19_SuperstarTrait": {
+      "en": "Superstar",
+      "zh": "超级巨星"
+    },
+    "DA_Sona19_UniqueTrait": {
+      "en": "Producer",
+      "zh": "音乐总监"
+    },
+    "DA_Swiftstriker19": {
+      "en": "Swiftstriker",
+      "zh": "迅击鼓手"
+    },
+    "DA_Teemo19_UniqueTrait": {
+      "en": "Hype Man",
+      "zh": "气氛大王"
+    },
+    "DA_Trickshot19": {
+      "en": "Trickshot",
+      "zh": "花式射手"
+    },
+    "DA_TrueDamage19": {
+      "en": "True Damage",
+      "zh": "真实伤害"
+    },
+    "DA_TwistedFate19_UniqueTrait": {
+      "en": "Tango",
+      "zh": "探戈"
+    },
+    "DA_Virtuosos19": {
+      "en": "Classical",
+      "zh": "古典乐"
+    },
+    "DA_Zeri19_UniqueTrait": {
+      "en": "Goth",
+      "zh": "哥特"
+    }
+  }
+}

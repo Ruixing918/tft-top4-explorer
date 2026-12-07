@@ -4,9 +4,9 @@ SI507 capstone in progress. The goal is to explore associations between final-bo
 traits/items and top-four finishes in a bounded international TFT ranked sample.
 The current implementation supports scoped collection, verified offline snapshots,
 trait/item rankings, feature details, AND-filter queries, cohort comparisons, and
-an inverted index checked against an independent scan. A draft `SPEC.md` and the
-combined proposal/check-in are prepared. The Streamlit interface and final
-submission artifacts are the remaining stages.
+an inverted index checked against an independent scan, and a bilingual Streamlit
+interface. A draft `SPEC.md` and the combined proposal/check-in are prepared.
+Final submission documentation, recording, and hand-in checks remain.
 
 A live API access check has succeeded. Real match responses and the coursework
 progress evidence remain local; this public repository publishes fetching code
@@ -23,9 +23,56 @@ unusable, so the planned analysis does not promise exact-patch attribution.
    explicit match-time window; record exclusions and create a private snapshot.
 4. **Done:** implement normalized domain records, inverted indexes, aggregate rankings,
    and an independent full-scan baseline. Compare correctness and performance.
-5. **Next:** build Streamlit ranking, detail, and combined-filter interactions.
-6. Finish SPEC.md, tests, README, and the concise AI_LOG; verify a fresh setup;
+5. **Done:** build Streamlit ranking, detail, and combined-filter interactions.
+6. **Next:** finish SPEC.md, tests, README, and the concise AI_LOG; verify a fresh setup;
    prepare and record the 3-5 minute demonstration.
+
+## Start the Streamlit interface
+
+Python 3.13.5 is the tested interface environment (CLI commands need Python 3.11
+or newer). From the repository root, install the pinned interface and test dependencies:
+
+```powershell
+python -m pip install -r requirements.txt -r requirements-dev.txt
+```
+
+Extract the course-private real-data package into `data/local/snapshot/`, then:
+
+```powershell
+python -m tft_explorer verify-data
+python -m streamlit run app.py
+```
+
+Open <http://127.0.0.1:8501>. The server binds to the local computer; it is not a
+public deployment. The interface loads the verified real snapshot and bundled
+name catalog locally, without a Riot key, remote images, or runtime API requests.
+Missing/corrupt data shows import/recovery instructions rather than generated
+observations. CLI commands remain standard-library only; the interface needs
+Streamlit/pandas/Altair.
+
+Three sidebar modes are available:
+
+1. **Rankings:** choose traits/items, order by rate/mean/presence/support, set
+   minimum support, search names/IDs, and export JSON. An optional display filter
+   hides trait IDs ending `_UniqueTrait` without changing the base cohort.
+2. **Feature details:** inspect one feature's counts and placement distribution,
+   then see frequent co-occurrences from the other dimension.
+3. **Filters & comparison:** add AND constraints and compare feature-present and
+   feature-absent groups within one base. Empty groups have no rate difference;
+   differences are descriptive rather than causal.
+
+Base sample filters apply to all modes. English/Simplified Chinese switching
+preserves the active page, dataset folder, and filters. The complete public name
+catalog is bundled under `data/catalog/`; unknown IDs remain IDs and duplicate
+names are qualified. The display release does not identify the matches' exact
+patch. See `data/catalog/README.md` for sources and optional refresh commands.
+
+`st.cache_resource` reuses a verified dataset and immutable index across
+interactions. Its key hashes actual file contents, including same-size/same-mtime
+changes; two dataset resources are retained at most. `TFT_SNAPSHOT_DIR` can set an
+alternative initial folder, and `TFT_UI_LANG=en` can set the initial language.
+The sidebar's **Data & sources** panel also accepts a data folder. Result downloads
+are local real-data outputs; keep them outside this public repository.
 
 ## Run an offline demonstration without a key
 
@@ -59,8 +106,8 @@ The default ranking needs at least 30 observations per feature. Top-four rate is
 sorted descending, then support descending and source ID ascending. Average
 placement is sorted ascending; presence/sample count descending. Comparisons use
 unrounded fractions; only presentation should round numbers. All recorded equipped
-item types are included, and different source IDs are not merged. Friendly display
-names and the Streamlit interface are the next stage.
+item types are included, and different source IDs are not merged. CLI output keeps
+source IDs; Streamlit adds localized display names.
 
 Use exact IDs from `features` or `rank` in the following examples:
 
@@ -110,8 +157,8 @@ up. Timings vary with hardware and query mix; tests impose no speed threshold.
 
 Private evidence is written to `output/analysis/verify-analysis.json` and
 `output/analysis/benchmark.json`, tagged with the input records' SHA-256. Override
-`--output`, `--sizes`, or `--repeats` when needed. The planned Streamlit app will
-reuse the index across interactions rather than rebuild it for each query.
+`--output`, `--sizes`, or `--repeats` when needed. Streamlit reuses the index across
+interactions rather than rebuilding it for each query.
 
 ## Real-data snapshots: offline reproduction
 

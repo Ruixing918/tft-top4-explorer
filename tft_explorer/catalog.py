@@ -1,0 +1,61 @@
+"""Presentation-only names from a pinned public catalog; IDs drive all analysis."""
+
+import json
+from collections import Counter
+from pathlib import Path
+
+from .analysis import FeatureKey
+
+
+class FeatureCatalog:
+    """Map exact namespaced IDs to localized labels, without merging observations.
+
+    Unknown IDs remain visible verbatim. Duplicate localized names are qualified
+    with their source IDs so widgets never confuse two different features.
+    """
+
+    def __init__(self, payload: dict | None = None):
+        payload = payload or {}
+        self.provider = payload.get("provider", "")
+        self.release = payload.get("release", "")
+        self.entries = {}
+        for plural, kind in (("traits", "trait"), ("items", "item")):
+            for identifier, names in payload.get(plural, {}).items():
+                if not isinstance(names, dict):
+                    raise ValueError("Invalid feature-name catalog entry.")
+                self.entries[FeatureKey(kind, identifier)] = {
+                    language: name for language, name in names.items()
+                    if language in ("en", "zh") and isinstance(name, str) and name.strip()
+                }
+        self._duplicates = {
+            (kind, language): Counter(
+                self.name(key, language) for key in self.entries if key.kind == kind
+            ) for kind in ("trait", "item") for language in ("en", "zh")
+        }
+
+    @classmethod
+    def from_file(cls, path: Path):
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+            raise ValueError("Unsupported name-catalog schema.")
+        return cls(payload)
+
+    def name(self, key: FeatureKey, language: str = "zh") -> str:
+        names = self.entries.get(key, {})
+        return names.get(language) or names.get("en") or key.identifier
+
+    def label(self, key: FeatureKey, language: str = "zh") -> str:
+        name = self.name(key, language)
+        if name != key.identifier and self._duplicates.get((key.kind, language), {}).get(name, 0) > 1:
+            return f"{name} · {key.identifier}"
+        return name
+
+    def matches(self, key: FeatureKey, text: str) -> bool:
+        needle = text.strip().casefold()
+        values = (key.identifier, *self.entries.get(key, {}).values())
+        return any(needle in value.casefold() for value in values)
+
+
+def is_unique_trait(key: FeatureKey) -> bool:
+    """Explicit ID-suffix display heuristic, not an inferred game balance rule."""
+    return key.kind == "trait" and key.identifier.casefold().endswith("_uniquetrait")

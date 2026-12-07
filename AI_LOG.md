@@ -27,3 +27,6 @@ Concise entries summarize the principal assistance and design decisions.
 - Implemented indexed analysis with Codex and kept a separate scan reference.
   Retained exact-rate sorting, hand-calculated edge cases, a broken-index check,
   and separate construction/warm-query measurements. The interface is next.
+- Built the bilingual Streamlit views with Codex and checked real-data navigation.
+  Kept labels separate from IDs, cached the verified index, and fixed language
+  switching so the selected dataset and filters do not reset.
