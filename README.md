@@ -1,12 +1,13 @@
 # TFT Top-4 Explorer
 
-SI507 capstone in progress. The goal is to explore associations between final-board
+SI507 capstone. Explore associations between final-board
 traits/items and top-four finishes in a bounded international TFT ranked sample.
 The current implementation supports scoped collection, verified offline snapshots,
 trait/item rankings, feature details, AND-filter queries, cohort comparisons, and
 an inverted index checked against an independent scan, and a bilingual Streamlit
-interface. A draft `SPEC.md` and the combined proposal/check-in are prepared.
-Final submission documentation, recording, and hand-in checks remain.
+interface. See [the contract](SPEC.md), [design and rubric evidence](docs/DESIGN.md),
+and [recording guide](docs/DEMO.md). The student's narrated video and course upload
+are separate hand-in steps.
 
 A live API access check has succeeded. Real match responses and the coursework
 progress evidence remain local; this public repository publishes fetching code
@@ -24,8 +25,10 @@ unusable, so the planned analysis does not promise exact-patch attribution.
 4. **Done:** implement normalized domain records, inverted indexes, aggregate rankings,
    and an independent full-scan baseline. Compare correctness and performance.
 5. **Done:** build Streamlit ranking, detail, and combined-filter interactions.
-6. **Next:** finish SPEC.md, tests, README, and the concise AI_LOG; verify a fresh setup;
-   prepare and record the 3-5 minute demonstration.
+6. **Done:** finalize the contract and concise AI_LOG; add a complete offline release
+   check and recording guide. See [release iterations](RELEASE_NOTES.md).
+7. **Student hand-in:** record your own 3-5 minute explanation and submit the
+   repository/video, supplying the real snapshot through a course-private channel.
 
 ## Start the Streamlit interface
 
@@ -33,6 +36,8 @@ Python 3.13.5 is the tested interface environment (CLI commands need Python 3.11
 or newer). From the repository root, install the pinned interface and test dependencies:
 
 ```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt -r requirements-dev.txt
 ```
 
@@ -63,9 +68,16 @@ Three sidebar modes are available:
 
 Base sample filters apply to all modes. English/Simplified Chinese switching
 preserves the active page, dataset folder, and filters. The complete public name
-catalog is bundled under `data/catalog/`; unknown IDs remain IDs and duplicate
+catalog is bundled under `data/catalog/`. Trait labels remove the exact
+`DA_` / `19_UniqueTrait` wrapper: `DA_Teemo19_UniqueTrait` displays as `Teemo`
+in both languages. Original IDs still drive statistics, filters, and exports.
+Other unknown IDs remain IDs and duplicate
 names are qualified. The display release does not identify the matches' exact
 patch. See `data/catalog/README.md` for sources and optional refresh commands.
+Active base conditions are shown beside the results. **Clear base filters** resets
+these conditions without changing the page or comparison controls. Ranking captions
+distinguish eligible features from the requested top-k display; downloads retain
+source IDs plus the cleaned/localized display name and display settings.
 
 `st.cache_resource` reuses a verified dataset and immutable index across
 interactions. Its key hashes actual file contents, including same-size/same-mtime
@@ -135,6 +147,7 @@ python -m pytest -q
 python -m pytest tests/test_analysis.py::test_falsification_contract_for_and_filters -q
 python -m tft_explorer verify-analysis
 python -m tft_explorer benchmark
+python scripts/check_release.py
 ```
 
 `verify-analysis` checks observation IDs, histograms, integer feature references,
@@ -160,13 +173,23 @@ Private evidence is written to `output/analysis/verify-analysis.json` and
 `--output`, `--sizes`, or `--repeats` when needed. Streamlit reuses the index across
 interactions rather than rebuilding it for each query.
 
+`scripts/check_release.py` runs pytest, checks the real snapshot against the scan,
+and opens all three views with Streamlit's AppTest. Network connections and API-key
+lookup are disabled during its analysis/UI checks. Its private report is
+`output/release/check.json`. This complements a manual browser inspection; it does
+not claim to replace a visual review. Run it in a fresh clone after importing the
+private snapshot. Installation initially needs network access; subsequent analysis
+does not. Use `--snapshot PATH` for another snapshot directory.
+
 ## Real-data snapshots: offline reproduction
 
 The final real-data package is supplied separately through a course-private
 channel. It contains `manifest.json` and `records.jsonl`, not an API key or account
 identifiers. It retains match IDs for observation identity and provenance, so it
-must not be uploaded to this public repository. Access for the grader must be
-confirmed before final hand-in. The public synthetic demo is a separate track.
+must not be uploaded to this public repository. Give the grader the private archive
+and its checksum alongside the repository/video, using the permitted Canvas file
+area or a course-private link. Do not submit only a path on your own computer.
+The public synthetic demo is a separate track.
 
 From a fresh clone, place/extract that package into `data/local/snapshot/`:
 
@@ -282,8 +305,8 @@ require a live key. A response is analysis-ready only if it is standard ranked
 (`queue_id=1100`), has eight final boards with placements 1-8 exactly once, and
 passes the trait/item checks. This initial conservative gate excludes empty
 boards and unsupported numeric-only item payloads; it is not proof that Riot
-has no missing data. Exclusion handling will be refined after the real-data check.
-Reported versions are displayed verbatim and are not yet validated patch labels.
+has no missing data. Batch collection records exclusion reasons.
+Reported versions are displayed verbatim and are not validated patch labels.
 
 Exit status: `0` means at least one response passed; `2` means the quality gate
 rejected all inspected responses; `1` means configuration, network, or file errors.

@@ -1,10 +1,11 @@
 # TFT Top-4 Explorer - system contract
 
-**Status: development specification, December 7, 2026.** Scoped batch collection,
+**Status: implemented contract, December 7, 2026.** Scoped batch collection,
 deduplication, bounded participant-history discovery, checkpoints, offline
 snapshots, indexed rankings/details/queries/comparisons, an independent scan,
 and correctness/performance evaluation are implemented. Both CLI and bilingual
-Streamlit expose the three exploration modes. Final hand-in checks remain.
+Streamlit expose the three exploration modes. A release-check script verifies the
+real snapshot, independent reference results, and all three offline views.
 
 ## 1. Purpose, inputs, outputs, and limits
 
@@ -12,8 +13,8 @@ Explore associations between recorded final-board traits/items and top-four
 finishes in a bounded North American TFT standard-ranked sample. Initial analysis
 scope: platform `na1`, queue `1100`, Set `19`, and match timestamps in the UTC window
 `2026-12-01T00:00:00Z <= game_datetime < 2026-12-08T00:00:00Z`.
-The target is approximately 1,000 unique matches, subject to API availability;
-actual collected and accepted counts will be reported. The EUW collector remains
+The collection target is configurable (initially 1,000 unique matches), subject to
+API availability; actual accepted counts are stored in the private manifest. The EUW collector remains
 available for access checks but EUW records will not be mixed into the NA analysis.
 
 Inputs: locally cached Riot match JSON. An identifier-free real specimen is kept
@@ -74,7 +75,11 @@ missing/empty units or traits, malformed relevant fields, or numeric-only item
 IDs without usable names. Such exclusions can remove legitimate unusual boards;
 they are not proof that the match itself was invalid. The batch collector records
 excluded counts and reasons. Unsupported fields are never filled with invented
-observations. Unknown feature IDs remain IDs; display labels never merge IDs.
+observations. Display-name cleaning removes the exact `DA_` prefix and
+`19_UniqueTrait` suffix from matching trait IDs, so `DA_Teemo19_UniqueTrait`
+displays as `Teemo` in both languages, ahead of localized catalog labels. The
+source ID remains intact in normalized records, indexing, filters, and exports.
+Other unknown feature IDs remain IDs; display labels never merge IDs.
 
 ### Observation and counting rules
 
@@ -142,16 +147,22 @@ the correctness checks, and reproduce the documented statistics and rankings.
 Timing measurements may vary by hardware and are not expected to match exactly.
 The initial one-match local specimen is only an access check. The submitted
 snapshot must be made from the completed collection; grader access and final
-interface/ranking reproduction remain checks for final hand-in.
+interface/ranking reproduction are checked by `scripts/check_release.py`. Private
+archive access and the student's narrated recording remain final hand-in tasks.
 
 ### Streamlit behavior
 
 The sidebar selects rankings, feature details, or combined filters/comparison.
 Base trait/item filters apply across modes; constraints are AND on the same board.
+The active base predicates are visible beside results; clearing them restores the
+unfiltered base without resetting the page. Combined comparisons show their full
+base-plus-additional predicates separately.
 Ranking search and the unit-specific-trait display filter apply before the shown
 top k, without changing the base cohort or rates. The suffix filter identifies
 only trait IDs ending `_UniqueTrait`; item types are not automatically classified
-or merged. Charts format backend statistics for display. Comparisons show both
+or merged. A caption reports eligible and displayed feature counts. Ranking
+downloads include source IDs, display names, language/catalog release, filters,
+support threshold, order, and requested top k. Charts format backend statistics for display. Comparisons show both
 sample sizes, within-group placement proportions, and differences in percentage
 points; empty groups cannot produce a difference.
 
@@ -229,7 +240,8 @@ boundaries, integrity, bounded retries, and offline replay.
 
 `python -m tft_explorer verify-analysis` additionally checks every observed feature
 against the frozen integer totals; selected multi-feature queries, ranks under all
-supported orders, and within-cohort comparisons are checked against the independent
+supported orders, and within-cohort comparisons of every observed trait and item
+in the selected contexts are checked against the independent
 scan. The private JSON records check counts, input SHA-256, and a deterministic
 default-ranking fingerprint. The suite is finite and does not claim to exhaust
 every possible filter combination. Both implementations still depend on the same

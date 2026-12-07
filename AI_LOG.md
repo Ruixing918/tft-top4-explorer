@@ -30,3 +30,19 @@ Concise entries summarize the principal assistance and design decisions.
 - Built the bilingual Streamlit views with Codex and checked real-data navigation.
   Kept labels separate from IDs, cached the verified index, and fixed language
   switching so the selected dataset and filters do not reset.
+- Applied the requested Set 19 unique-trait display-name cleaning with Codex;
+  preserved original feature IDs and statistics.
+
+## 2026-12-07 - Completion and three refinement passes
+
+- Asked Codex to finish autonomously and refine the project three times. Kept
+  the bounded real-data scope; expanded comparison verification to both feature
+  namespaces and added a broken implementation that swaps item groups.
+- Kept explicit active-filter labels, a clear-base action, and reproducible export
+  settings. Changed the reset behavior to clear saved translation defaults so old
+  filters cannot reappear. Used synthetic fixtures for this interface check.
+- Used Codex to finalize documentation, private analysis/hand-in materials, and an
+  offline release checker. Kept a fresh virtual environment and clone check rather
+  than assuming the developer environment was sufficient. Heavy implementation
+  assistance is recorded here; the student must understand the code and record
+  the required personal explanation. No AI narration substitutes for that defense.
