@@ -96,6 +96,33 @@ same board. No filters select all records in scope. Unknown IDs yield an empty
 cohort. Comparisons must show both sample sizes and the exact filters; they remain
 descriptive and do not imply equipment causes the observed difference.
 
+### Final real-data reproducibility acceptance plan (not implemented yet)
+
+The final analysis will load a frozen real-data snapshot by default, without a
+live API key or a network request. Synthetic fixtures remain a separate test/demo
+track and must never silently replace missing analysis data.
+
+The planned snapshot package contains normalized real records, a schema version,
+the scoped match-time window, source/fetch provenance, cleaning/filtering rules,
+accepted/excluded counts, and SHA-256 file checksums. Account identifiers and API
+keys are excluded. The package will remain outside the public repository and be
+provided through a course-private submission channel; access for the grader must
+be checked before final hand-in. Public fetching code remains the alternate path
+for refreshing data, not the only way to reproduce submitted results.
+
+README instructions will specify how to place/extract the snapshot in ignored
+`data/local/`, verify it, install pinned runtime dependencies, run the tests, and
+start the interface. Integrity and schema checks must fail clearly when data is
+missing or altered. Expected sample counts, feature statistics, and deterministic
+ranking results for the frozen snapshot will be recorded with the private package.
+
+Final acceptance: from a fresh clone plus that package, with no `.env` or API key
+and no network access during analysis, the grader can load the real data, pass
+the correctness checks, and reproduce the documented statistics and rankings.
+Timing measurements may vary by hardware and are not expected to match exactly.
+The current one-match local specimen is only an access check, not this final
+snapshot package. Creating and verifying that package remains future work.
+
 ## 3. DS&A decision, alternative, and complexity
 
 **Planned choice:** a dictionary mapping namespaced feature keys such as
