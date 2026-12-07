@@ -8,6 +8,7 @@ __pycache__/
 *.egg-info/
 data/raw/
 data/sample/
+data/local/
 data/evidence/
 /submission/
 /output/
