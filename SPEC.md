@@ -1,10 +1,10 @@
 # TFT Top-4 Explorer - system contract
 
 **Status: development specification, December 7, 2026.** Scoped batch collection,
-deduplication, bounded participant-history discovery, checkpoints, normalized
-final-board records, and offline snapshot export/verification are implemented.
-Rankings, inverted indexes, the scan baseline, and Streamlit interactions below
-remain the agreed build plan, not claims that those features already work.
+deduplication, bounded participant-history discovery, checkpoints, offline
+snapshots, indexed rankings/details/queries/comparisons, an independent scan,
+and correctness/performance evaluation are implemented. The CLI exposes the three
+exploration modes. Streamlit and final hand-in checks remain future work.
 
 ## 1. Purpose, inputs, outputs, and limits
 
@@ -19,15 +19,18 @@ available for access checks but EUW records will not be mixed into the NA analys
 Inputs: locally cached Riot match JSON. An identifier-free real specimen is kept
 locally for inspection; the public repository contains collector code and synthetic
 demo/test data, not real participant payloads or real-match progress evidence.
-Outputs planned for Streamlit: (1) trait/item rankings, (2) a searchable feature
-detail view with placement distribution, and (3) combined filters and cohort
-comparisons. At least the third interaction will exercise the inverted index.
+Implemented CLI outputs, also planned for Streamlit: (1) trait/item rankings,
+(2) searchable feature details with placement distribution, and (3) combined
+filters and cohort comparisons. Combined queries exercise the inverted index.
 
 This is a historical sample explorer. It does not estimate causal effects,
 guarantee a future finish, represent a random sample of the whole server, or
 reconstruct mid-game choices. Matches found through selected seed players are a
 convenience sample; all eight accepted participants are retained. Observations
 from the same match, and repeated appearances by the same player, are dependent.
+Unique traits and special equipment can occur predominantly in strong final
+boards. An unadjusted high rate is not evidence that acquiring the feature causes
+that advantage; the first version does not control for game-state differences.
 Discovery is breadth-first, capped at 100 history IDs per player and 10,000
 discovered players; each invocation also has configurable API-call/player limits.
 
@@ -92,6 +95,11 @@ Sort by top-four rate descending, sample count descending, then source ID ascend
 Rank before taking the requested top k. Round only for display. If no feature
 qualifies, report that explicitly. The one-match specimen is for reproducibility,
 not a basis for recommendations.
+Alternative orders are average placement ascending, or presence/sample count
+descending; ties use support descending then ID ascending. Exact rational values
+are used for rate/mean ordering. Details may show a low-support feature even when
+it is ineligible for a ranking. An unknown feature has count zero but no top-four
+rate or mean; its presence is zero only when the base cohort is nonempty.
 
 Combined filters use AND semantics: every chosen trait/item must occur on the
 same board. No filters select all records in scope. Unknown IDs yield an empty
@@ -101,9 +109,9 @@ descriptive and do not imply equipment causes the observed difference.
 ### Snapshot implementation and final real-data reproduction acceptance
 
 `freeze` creates a snapshot from exactly the accepted collection catalog, while
-`verify-data` loads it without a live key or network request. Default analysis/UI
-loading will use this loader when those features are built. Synthetic fixtures
-remain a separate test/demo track and never replace missing analysis data.
+`verify-data` loads it without a live key or network request. Analysis commands use
+this loader by default; Streamlit will do the same. Synthetic fixtures remain a
+separate test/demo track and never replace missing analysis data.
 
 The implemented snapshot package contains normalized real records, a schema version,
 the scoped match-time window, source/fetch provenance, cleaning/filtering rules,
@@ -118,8 +126,8 @@ README instructions specify how to place/extract the snapshot in ignored
 Streamlit dependencies and interface startup instructions will be added later.
 Integrity and schema checks fail when data is missing or altered. Expected global
 counts and per-feature sample/top-four counts and placement sums are frozen in
-the private manifest and checked on load. Expected ranking order will be added
-when the analysis implementation is built.
+the private manifest and checked on load. `verify-analysis` also creates a stable
+SHA-256 fingerprint of default rankings in its private evidence JSON.
 
 Final acceptance: from a fresh clone plus that package, with no `.env` or API key
 and no network access during analysis, the grader can load the real data, pass
@@ -131,17 +139,20 @@ interface/ranking reproduction remain checks for final hand-in.
 
 ## 3. DS&A decision, alternative, and complexity
 
-**Planned choice:** a dictionary mapping namespaced feature keys such as
+**Implemented choice:** a dictionary mapping namespaced feature keys such as
 `('trait', source_id)` and `('item', source_id)` to sets of observation IDs.
 Intersect postings starting with the smallest set. Keep observations separately
 and calculate statistics over the selected IDs. Namespacing prevents an item ID
 from being confused with a trait ID. `ParticipantRecord` already represents a
-board using immutable sets; the index and aggregate objects will be separate.
+board using immutable sets; `InvertedIndex`, `PlacementSummary`, `FeatureResult`,
+and `CohortComparison` represent the index and statistics separately.
 
 **Straightforward alternative:** for every query, scan all scoped records and
 check their feature sets. This independent implementation is the correctness
 reference as well as a timing baseline. Both approaches should return the same
-records and statistics; the proposed advantage is repeated-query performance.
+records and statistics; the intended advantage is repeated-query performance.
+`baseline.py` shares domain types/argument validation, but no index, indexed
+aggregation helper, or ranking-sort helper.
 
 Let N be record count, F total distinct feature occurrences across records,
 r query predicates, s the smallest posting size, m matched records, and K distinct
@@ -151,14 +162,24 @@ features in a selected cohort. Hash operations have expected constant cost.
 | --- | --- | --- |
 | Extra index build | None | O(N + F) time and space |
 | Single-feature query plus statistics | O(N) | O(s) after expected O(1) dictionary lookup |
-| r-feature AND query plus statistics | O(Nr) | O(rs + m), assuming set membership/intersection and the smallest posting first |
+| r-feature AND query plus statistics | O(Nr) | O(r log r + rs + m), including posting-size sorting and starting with the smallest posting |
 | No-filter summary | O(N) | O(N); no general speedup is promised |
 | Complete ranking in a cohort | O(records + feature occurrences + K log K) | Same aggregation/sorting order once the cohort is selected |
 
-On small data or common features the index may not pay for itself. Benchmarks
-will report build cost separately from repeated query cost, verify equal results,
-and use several sizes/subsets of the collected real dataset. Any generated stress
-data must be explicitly labeled and kept out of substantive TFT results.
+On small data, one-shot CLI use, or common features, the index may not pay for
+itself. `python -m tft_explorer benchmark` writes private evidence to
+`output/analysis/benchmark.json`: separate median index/scan build times,
+selection-only and selection-plus-statistics timings, peak index-allocation memory,
+and estimated queries needed to amortize extra construction. The same deterministic
+rare/common singles, real co-occurrences, unknown/all queries are used across
+quarter/half/full prefixes of the verified snapshot. Five warm repeats are the
+default; timing order alternates and results are not cached. Snapshot parsing and
+query construction are excluded from timing. Memory tracing runs separately.
+Every query's IDs/statistics must agree before timing begins. The artifact records
+Python/platform and the records SHA-256; it is supplied privately with course
+evidence or regenerated using the command. Hardware and query mix affect timings;
+no universal speedup or faster complete-ranking sort is promised. Generated stress
+data, if ever used, must be labeled and excluded from substantive TFT results.
 
 ## 4. Falsification line and evaluation plan
 
@@ -166,13 +187,22 @@ data must be explicitly labeled and kept out of substantive TFT results.
 sample counts, top-four counts, placement sums, or deterministic ranking order for
 the same accepted data and filters, the system violates its analysis contract.**
 
-The corresponding index-versus-scan tests are planned, not implemented yet. They
-will be complemented by hand-calculated cases so shared preprocessing mistakes
-cannot pass unnoticed. Existing tests cover fourth/fifth boundaries, repeated
-items, inactive traits, invalid placements, unsupported modes, missing boards,
-unsupported item mappings, authentication, bounded retries, and offline replay.
-Planned cases include match deduplication, set/time filtering, unknown/empty
-queries, AND versus OR mistakes, minimum support, ties, and empty denominators.
+`tests/test_analysis.py::test_falsification_contract_for_and_filters` is a focused
+check: a hand-calculated trait AND item query must select exactly the expected
+boards, with matching index/scan summaries. The surrounding suite checks all
+hand-feature pairs, namespaces, ties, unrounded sorting, empty denominators,
+support thresholds, and filtered presence denominators. A mutation test confirms
+the eval rejects an index that ignores filters. Collection/snapshot tests also
+cover repeated equipment, inactive traits, missing boards, duplicates, scope
+boundaries, integrity, bounded retries, and offline replay.
+
+`python -m tft_explorer verify-analysis` additionally checks every observed feature
+against the frozen integer totals; selected multi-feature queries, ranks under all
+supported orders, and within-cohort comparisons are checked against the independent
+scan. The private JSON records check counts, input SHA-256, and a deterministic
+default-ranking fingerprint. The suite is finite and does not claim to exhaust
+every possible filter combination. Both implementations still depend on the same
+source data contract; manual parser and statistical tests address shared mistakes.
 
 AI assistance is summarized in `AI_LOG.md`; using assistance does not replace
 understanding and explaining the implementation.

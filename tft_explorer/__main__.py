@@ -10,6 +10,7 @@ from .api import PLATFORM_ROUTES, RiotAPIError, RiotClient
 from .config import get_api_key
 from .models import DataQualityError, parse_ranked_match
 from .scope import AnalysisScope, utc_seconds
+from .analysis_cli import ANALYSIS_COMMANDS, register_analysis_commands, run_analysis_command
 
 
 def inspect_match(payload: dict) -> bool:
@@ -35,7 +36,7 @@ def inspect_match(payload: dict) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Collect raw responses or inspect an existing local response without a key."""
+    """Run collection or verified offline inspection, analysis, and evaluation."""
     parser = argparse.ArgumentParser(description="TFT Top-4 Explorer: collection and offline snapshots")
     commands = parser.add_subparsers(dest="command", required=True)
     collect = commands.add_parser("collect", help="Collect a small real sample from one player's history")
@@ -66,8 +67,11 @@ def main(argv: list[str] | None = None) -> int:
     package = commands.add_parser("package", help="Package an existing verified snapshot for private course use")
     package.add_argument("--snapshot", type=Path, default=Path("data/local/snapshot"))
     package.add_argument("--output", type=Path, required=True)
+    register_analysis_commands(commands)
     args = parser.parse_args(argv)
     try:
+        if args.command in ANALYSIS_COMMANDS:
+            return run_analysis_command(args)
         if args.command == "inspect":
             payload = json.loads(args.file.read_text(encoding="utf-8"))
             if not isinstance(payload, dict):

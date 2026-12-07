@@ -2,10 +2,11 @@
 
 SI507 capstone in progress. The goal is to explore associations between final-board
 traits/items and top-four finishes in a bounded international TFT ranked sample.
-The current implementation supports scoped batch collection, deduplication,
-resumption, and verified offline real-data snapshots. A draft `SPEC.md` and the
-combined proposal/check-in are prepared. Rankings, the inverted index, the
-Streamlit interface, and final submission artifacts are not implemented yet.
+The current implementation supports scoped collection, verified offline snapshots,
+trait/item rankings, feature details, AND-filter queries, cohort comparisons, and
+an inverted index checked against an independent scan. A draft `SPEC.md` and the
+combined proposal/check-in are prepared. The Streamlit interface and final
+submission artifacts are the remaining stages.
 
 A live API access check has succeeded. Real match responses and the coursework
 progress evidence remain local; this public repository publishes fetching code
@@ -20,9 +21,9 @@ unusable, so the planned analysis does not promise exact-patch attribution.
    proposal/check-in PDF and a repository with genuine progress evidence.
 3. **Done:** collect a bounded, deduplicated sample for one platform, set, and
    explicit match-time window; record exclusions and create a private snapshot.
-4. **Next:** implement normalized domain records, inverted indexes, aggregate rankings,
+4. **Done:** implement normalized domain records, inverted indexes, aggregate rankings,
    and an independent full-scan baseline. Compare correctness and performance.
-5. Build Streamlit ranking, detail, and combined-filter interactions.
+5. **Next:** build Streamlit ranking, detail, and combined-filter interactions.
 6. Finish SPEC.md, tests, README, and the concise AI_LOG; verify a fresh setup;
    prepare and record the 3-5 minute demonstration.
 
@@ -42,6 +43,75 @@ repository supplies fetching code instead of publishing participant payloads.
 See `SPEC.md` for the planned statistics, scope, and algorithm comparison.
 The proposal/check-in PDF is prepared separately for Canvas. Document-authoring
 files are kept local and are not needed to run the collector or inspect a demo.
+
+## Explore a real snapshot offline
+
+After importing the course-private snapshot, no API key or network is needed:
+
+```powershell
+python -m tft_explorer rank --kind trait --top 10
+python -m tft_explorer rank --kind item --min-samples 100 --order-by average_placement --top 10
+python -m tft_explorer features --kind trait
+python -m tft_explorer features --kind item --contains Emblem
+```
+
+The default ranking needs at least 30 observations per feature. Top-four rate is
+sorted descending, then support descending and source ID ascending. Average
+placement is sorted ascending; presence/sample count descending. Comparisons use
+unrounded fractions; only presentation should round numbers. All recorded equipped
+item types are included, and different source IDs are not merged. Friendly display
+names and the Streamlit interface are the next stage.
+
+Use exact IDs from `features` or `rank` in the following examples:
+
+```powershell
+python -m tft_explorer detail --kind trait --id EXACT_TRAIT_ID
+python -m tft_explorer query --trait EXACT_TRAIT_ID --item EXACT_ITEM_ID
+python -m tft_explorer compare --kind item --id EXACT_ITEM_ID --trait EXACT_TRAIT_ID
+```
+
+Repeat `--trait`/`--item` to require additional features on the same board (AND).
+`detail` and `rank` also accept these filters to define a base cohort. `compare`
+partitions one base cohort into feature-present and feature-absent records and
+shows both sample sizes. Small cohorts remain visible in details; the minimum
+support is a ranking display rule. Empty denominators are `null`, not zero.
+These are final-board associations, not causal benefits or opening-play advice.
+
+Add `--output output/analysis/NAME.json` to save any result locally. Real results
+stay outside the public repository. The three exploration modes are ranking,
+feature detail/search, and combined-query/comparison.
+
+## Analysis verification and performance evidence
+
+```powershell
+python -m pytest -q
+python -m pytest tests/test_analysis.py::test_falsification_contract_for_and_filters -q
+python -m tft_explorer verify-analysis
+python -m tft_explorer benchmark
+```
+
+`verify-analysis` checks observation IDs, histograms, integer feature references,
+ranking order, and cohort comparisons against an independent scan. Its query
+suite covers every observed feature plus selected co-occurrences, unknown IDs,
+and the unfiltered cohort. It is finite, not exhaustive. Hand-calculated tests
+also catch OR-instead-of-AND, ID namespace collisions, duplicate observations,
+small-support leaders, rounded sorting, and wrong denominators. A mutation test
+confirms the eval rejects an implementation that ignores filters.
+
+`benchmark` checks correctness first, then measures median repeated queries at
+quarter/half/full snapshot sizes with the same deterministic query mix (rare and
+common singles, observed combinations, unknown/all). Index/scan construction,
+selection-only timing, selection-plus-statistics timing, and extra index memory
+are reported separately. Results are not cached. Snapshot parsing and query-suite
+construction are outside the timed region; index-build timings exclude memory
+instrumentation. Build cost is amortized only across repeated queries, so one-shot
+CLI use can be slower than scanning. Full-ranking sorting is not claimed to speed
+up. Timings vary with hardware and query mix; tests impose no speed threshold.
+
+Private evidence is written to `output/analysis/verify-analysis.json` and
+`output/analysis/benchmark.json`, tagged with the input records' SHA-256. Override
+`--output`, `--sizes`, or `--repeats` when needed. The planned Streamlit app will
+reuse the index across interactions rather than rebuild it for each query.
 
 ## Real-data snapshots: offline reproduction
 
@@ -63,7 +133,7 @@ containing spaces). This command needs only Python, no `.env` or API key. It che
 SHA-256, schema, cohort boundaries, unique observations, complete matches, global
 counts, and integer feature totals. Missing or modified data fails explicitly;
 the loader never downloads data or substitutes the synthetic demo. Ranking and
-interface commands will be added in the following stages.
+query commands above use the same verified offline loader.
 
 ## Batch collection and resumption
 

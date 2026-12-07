@@ -24,3 +24,6 @@ Concise entries summarize the principal assistance and design decisions.
   of integer feature totals for reproducibility; real payloads remain local.
   Verified the private snapshot in a fresh clone with credentials absent and
   network connections disabled. Rankings and the interface remain future work.
+- Implemented indexed analysis with Codex and kept a separate scan reference.
+  Retained exact-rate sorting, hand-calculated edge cases, a broken-index check,
+  and separate construction/warm-query measurements. The interface is next.
