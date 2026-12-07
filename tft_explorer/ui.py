@@ -95,6 +95,22 @@ def _multi(widget, label, options, *, key, **kwargs):
     return widget(label, options, default=initial, key=key, **kwargs)
 
 
+def _clear_base_filters():
+    """Reset only the base constraints, including defaults retained at translation."""
+    for key in ("base_traits", "base_items"):
+        st.session_state[key] = []
+        st.session_state.get("_translated_defaults", {}).pop(key, None)
+
+
+def _filter_caption(query, catalog, language, text):
+    """Expose the denominator-defining AND conditions beside the current results."""
+    if not query.keys:
+        st.caption(text("all_boards"))
+        return
+    labels = [f"{text(key.kind)}: {catalog.label(key, language)}" for key in query.keys]
+    st.caption(text("active_filters") + " · " + " AND ".join(labels))
+
+
 def _metrics(values, key):
     with st.container(key=key):
         for column, (label, value) in zip(st.columns(len(values)), values):
@@ -178,7 +194,9 @@ def _rank_page(engine, catalog, language, text, base, records_sha):
         st.caption(text("all_item_types"))
     show_ids = st.checkbox(text("source_ids"), value=_starting("rank_show_ids", False), key="rank_show_ids")
     rows = engine.rank(kind, within=base, min_samples=int(minimum), limit=None, order_by=order)
-    rows = [row for row in rows if catalog.matches(row.feature, needle) and not (hide_unique and is_unique_trait(row.feature))][:top]
+    eligible = [row for row in rows if catalog.matches(row.feature, needle) and not (hide_unique and is_unique_trait(row.feature))]
+    rows = eligible[:top]
+    st.caption(f'{text("matching_features")}: {len(eligible)} · {text("displayed_features")}: {len(rows)}')
     if not rows:
         st.info(text("no_rows"))
         return
@@ -204,7 +222,9 @@ def _rank_page(engine, catalog, language, text, base, records_sha):
     _download({
         "records_sha256": records_sha, "traits": list(base.traits), "items": list(base.items),
         "minimum_support": minimum, "order_by": order, "hide_unique_traits": hide_unique,
-        "name_search": needle, "rows": [row.to_dict() for row in rows],
+        "name_search": needle, "kind": kind, "top": top, "language": language,
+        "catalog_release": catalog.release, "matching_feature_count": len(eligible),
+        "rows": [{**row.to_dict(), "display_name": catalog.label(row.feature, language)} for row in rows],
     }, text, "tft_rankings.json", "rank_download")
 
 
@@ -260,6 +280,7 @@ def _compare_page(engine, catalog, language, text, base, records_sha):
     query = Query(base.traits + tuple(traits), base.items + tuple(items))
     summary = engine.summary(query)
     st.markdown("#### " + text("combined"))
+    _filter_caption(query, catalog, language, text)
     _metrics([(text("sample_n"), f"{summary.sample_count:,}"), (text("top4"), _rate(summary.top4_rate)),
               (text("average"), _mean(summary.average_placement))], "metrics_combined")
     if not summary.sample_count:
@@ -350,6 +371,8 @@ def main():
         base_items = _multi(st.multiselect, text("required_items"), _feature_options(engine, catalog, "item", language), key="base_items",
                                    format_func=lambda value: catalog.label(FeatureKey("item", value), language))
         st.caption(text("and_help"))
+        st.button(text("clear_filters"), key="clear_base_filters", on_click=_clear_base_filters,
+                  disabled=not (base_traits or base_items))
     base = Query(tuple(base_traits), tuple(base_items))
     summary = engine.summary(base)
     scope = dataset.manifest["scope"]
@@ -365,6 +388,7 @@ def main():
     st.markdown('<div class="scope-line">' + escape(f'{scope_name} · UTC [{start}, {end}) · {text("unknown_patch")}') + '</div>', unsafe_allow_html=True)
     _metrics([(text("matches"), f"{dataset.manifest['match_count']:,}"), (text("boards"), f"{len(dataset.records):,}"),
               (text("selected"), f"{summary.sample_count:,}"), (text("cohort_rate"), _rate(summary.top4_rate))], "metrics_overview")
+    _filter_caption(base, catalog, language, text)
     st.caption(text("association"))
     st.divider()
     if mode == "rank":

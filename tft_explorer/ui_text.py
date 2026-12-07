@@ -10,6 +10,11 @@ TEXT = {
     "filters": ("限定基础样本", "Base sample filters"),
     "required_traits": ("必须包含的羁绊", "Required traits"), "required_items": ("必须包含的装备", "Required items"),
     "and_help": ("所有条件必须出现在同一个玩家阵容中。", "Every selected condition must occur on the same player's board."),
+    "active_filters": ("当前基础条件", "Active base filters"),
+    "all_boards": ("全部阵容 · 未限定基础条件", "All boards · no base constraints"),
+    "clear_filters": ("清除基础条件", "Clear base filters"),
+    "matching_features": ("符合展示条件的特征", "Features matching display filters"),
+    "displayed_features": ("当前展示", "Shown"),
     "loading": ("正在校验本地数据并准备索引…", "Verifying local data and preparing the index…"),
     "missing": ("未找到可用的真实数据快照", "No usable real-data snapshot found"),
     "missing_body": ("请先解压课程私下提供的数据包，再在左侧选择对应文件夹。页面不会使用合成数据代替真实分析。", "Extract the course-private data package and select its folder on the left. Synthetic data is never substituted for real analysis."),
@@ -62,7 +67,7 @@ TEXT = {
     "nonrandom": ("两组并非随机分组，差异不能解释为使用该特征带来的提升。", "These groups are not randomized; the difference is not an estimated benefit caused by the feature."),
     "about": ("数据说明", "About this sample"),
     "convenience": ("样本来自种子玩家及对局参与者的历史记录，属于方便样本，不代表全服随机抽样。", "Collected through seed/participant histories: a convenience sample, not a random server-wide sample."),
-    "labels": ("名称来自固定版本的 Riot Data Dragon，仅用于显示，不证明对局所属的准确补丁。", "Names use a pinned Riot Data Dragon release for display only, not proof of a match's exact patch."),
+    "labels": ("名称来自固定版本的 Riot Data Dragon；DA_<名称>19_UniqueTrait 清洗为名称（如 Teemo），原始 ID 保留。显示名称不证明对局所属的准确补丁。", "Names use a pinned Riot Data Dragon release; DA_<name>19_UniqueTrait displays as name (e.g. Teemo), preserving source IDs. Display names do not prove a match's exact patch."),
     "footer": ("SI 507 · 非官方学生项目 · 数据来源 Riot Games", "SI 507 · Unofficial student project · Data from Riot Games"),
 }
 

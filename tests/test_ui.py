@@ -100,6 +100,21 @@ def test_language_switch_and_empty_combination_do_not_crash(ui_snapshot):
     assert any("没有匹配的阵容" in info.value for info in app.info)
 
 
+def test_clearing_translated_base_filters_restores_full_denominator(ui_snapshot):
+    """Cleared constraints must not return from saved language-switch defaults."""
+    app = AppTest.from_file(str(APP), default_timeout=30).run()
+    app.multiselect(key="base_traits").set_value(["A"]).run()
+    app.selectbox(key="ui_language").set_value("zh").run()
+    assert app.multiselect(key="base_traits").value == ["A"]
+    app.button(key="clear_base_filters").click().run()
+    assert not app.exception
+    assert app.multiselect(key="base_traits").value == []
+    assert any(metric.label == "当前筛选" and metric.value == "8" for metric in app.metric)
+    app.selectbox(key="ui_language").set_value("en").run()
+    assert app.multiselect(key="base_traits").value == []
+    assert any("All boards" in caption.value for caption in app.caption)
+
+
 def test_same_size_same_mtime_data_change_invalidates_cached_engine(ui_snapshot):
     app = AppTest.from_file(str(APP), default_timeout=30).run()
     assert not app.exception and not app.error
