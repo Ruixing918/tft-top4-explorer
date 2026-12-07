@@ -22,3 +22,5 @@ Concise entries summarize the principal assistance and design decisions.
 - Added batch collection and offline snapshot verification with Codex. Kept
   explicit cohort filters, per-match deduplication, resumable queues, and a scan
   of integer feature totals for reproducibility; real payloads remain local.
+  Verified the private snapshot in a fresh clone with credentials absent and
+  network connections disabled. Rankings and the interface remain future work.
