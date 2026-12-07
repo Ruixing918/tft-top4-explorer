@@ -1,10 +1,10 @@
 # TFT Top-4 Explorer - system contract
 
-**Status: development specification, December 7, 2026.** Collection, a conservative
-match-quality gate, normalized final-board records, and offline sample inspection
-are implemented. Dataset-wide deduplication/filtering, rankings, inverted indexes,
-the scan baseline, and Streamlit interactions below are the agreed build plan,
-not claims that those features already work.
+**Status: development specification, December 7, 2026.** Scoped batch collection,
+deduplication, bounded participant-history discovery, checkpoints, normalized
+final-board records, and offline snapshot export/verification are implemented.
+Rankings, inverted indexes, the scan baseline, and Streamlit interactions below
+remain the agreed build plan, not claims that those features already work.
 
 ## 1. Purpose, inputs, outputs, and limits
 
@@ -28,6 +28,8 @@ guarantee a future finish, represent a random sample of the whole server, or
 reconstruct mid-game choices. Matches found through selected seed players are a
 convenience sample; all eight accepted participants are retained. Observations
 from the same match, and repeated appearances by the same player, are dependent.
+Discovery is breadth-first, capped at 100 history IDs per player and 10,000
+discovered players; each invocation also has configurable API-call/player limits.
 
 ## 2. Data contract and statistical definitions
 
@@ -49,7 +51,7 @@ from the same match, and repeated appearances by the same player, are dependent.
 | --- | --- |
 | `metadata.match_id` | Match identity; use once in a dataset. Identical duplicates are skipped; conflicting copies must be flagged rather than silently merged. |
 | `info.queue_id` | Accept standard-ranked `1100` only. Do not infer mode from number of players. |
-| `info.tft_set_number` | Require Set 19 in the analysis dataset. The initial access-check parser does not yet enforce the set/time window. |
+| `info.tft_set_number` | Require Set 19 in batch collection and snapshots. The quick `inspect` command checks board quality only; it is also used for the separate synthetic demo. |
 | `info.game_datetime` | Match timestamp in milliseconds since Unix epoch; use for the explicit UTC analysis window. |
 | `info.game_version` | Retain the reported string. A placeholder such as `TFT Unreal Version ?.?.?.?` means exact patch is unknown. Do not relabel it using the collection date. The window may span balance changes. |
 | `participants[].placement` | An integer, excluding booleans, from 1 to 8. Accept eight participants only when placements 1-8 occur exactly once. |
@@ -96,13 +98,14 @@ same board. No filters select all records in scope. Unknown IDs yield an empty
 cohort. Comparisons must show both sample sizes and the exact filters; they remain
 descriptive and do not imply equipment causes the observed difference.
 
-### Final real-data reproducibility acceptance plan (not implemented yet)
+### Snapshot implementation and final real-data reproduction acceptance
 
-The final analysis will load a frozen real-data snapshot by default, without a
-live API key or a network request. Synthetic fixtures remain a separate test/demo
-track and must never silently replace missing analysis data.
+`freeze` creates a snapshot from exactly the accepted collection catalog, while
+`verify-data` loads it without a live key or network request. Default analysis/UI
+loading will use this loader when those features are built. Synthetic fixtures
+remain a separate test/demo track and never replace missing analysis data.
 
-The planned snapshot package contains normalized real records, a schema version,
+The implemented snapshot package contains normalized real records, a schema version,
 the scoped match-time window, source/fetch provenance, cleaning/filtering rules,
 accepted/excluded counts, and SHA-256 file checksums. Account identifiers and API
 keys are excluded. The package will remain outside the public repository and be
@@ -110,18 +113,21 @@ provided through a course-private submission channel; access for the grader must
 be checked before final hand-in. Public fetching code remains the alternate path
 for refreshing data, not the only way to reproduce submitted results.
 
-README instructions will specify how to place/extract the snapshot in ignored
-`data/local/`, verify it, install pinned runtime dependencies, run the tests, and
-start the interface. Integrity and schema checks must fail clearly when data is
-missing or altered. Expected sample counts, feature statistics, and deterministic
-ranking results for the frozen snapshot will be recorded with the private package.
+README instructions specify how to place/extract the snapshot in ignored
+`data/local/` and verify it. This stage uses Python's standard library; pinned
+Streamlit dependencies and interface startup instructions will be added later.
+Integrity and schema checks fail when data is missing or altered. Expected global
+counts and per-feature sample/top-four counts and placement sums are frozen in
+the private manifest and checked on load. Expected ranking order will be added
+when the analysis implementation is built.
 
 Final acceptance: from a fresh clone plus that package, with no `.env` or API key
 and no network access during analysis, the grader can load the real data, pass
 the correctness checks, and reproduce the documented statistics and rankings.
 Timing measurements may vary by hardware and are not expected to match exactly.
-The current one-match local specimen is only an access check, not this final
-snapshot package. Creating and verifying that package remains future work.
+The initial one-match local specimen is only an access check. The submitted
+snapshot must be made from the completed collection; grader access and final
+interface/ranking reproduction remain checks for final hand-in.
 
 ## 3. DS&A decision, alternative, and complexity
 

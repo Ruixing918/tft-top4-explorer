@@ -3,6 +3,7 @@
 import io
 import json
 from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -41,6 +42,21 @@ def test_expired_key_stops_without_retry_or_response_body_leak(monkeypatch):
     assert "403" in str(error.value)
     assert "TEST_KEY" not in str(error.value)
     assert "PRIVATE_BODY" not in str(error.value)
+
+
+def test_history_pagination_and_epoch_seconds_are_sent_as_query_parameters(monkeypatch):
+    requests = []
+
+    def fake_open(request, timeout):
+        requests.append(request)
+        return io.BytesIO(b'["NA1_TEST_A", "NA1_TEST_A", "NA1_TEST_B"]')
+
+    monkeypatch.setattr(api, "urlopen", fake_open)
+    ids = RiotClient("TEST_KEY").match_ids("TEST_PUUID", count=50, start=50, start_time=100, end_time=200)
+    assert ids == ["NA1_TEST_A", "NA1_TEST_B"]
+    assert parse_qs(urlsplit(requests[0].full_url).query) == {
+        "start": ["50"], "count": ["50"], "startTime": ["100"], "endTime": ["200"],
+    }
 
 
 def test_rate_limit_waits_for_retry_after_then_retries(monkeypatch):

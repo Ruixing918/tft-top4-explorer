@@ -21,8 +21,15 @@ class ParticipantRecord:
     items: frozenset[str]
 
     def __post_init__(self):
+        if not isinstance(self.match_id, str) or not self.match_id.strip():
+            raise DataQualityError("Match ID must be a nonempty string.")
         if type(self.placement) is not int or not 1 <= self.placement <= 8:
             raise DataQualityError("Placement must be an integer from 1 through 8.")
+        for features in (self.active_traits, self.items):
+            if not isinstance(features, frozenset) or any(
+                not isinstance(value, str) or not value.strip() for value in features
+            ):
+                raise DataQualityError("Features must be immutable sets of nonempty string IDs.")
 
     @property
     def top_four(self) -> bool:
@@ -62,7 +69,8 @@ def parse_ranked_match(payload: dict) -> list[ParticipantRecord]:
             raise DataQualityError("Missing or empty units; cannot establish final board.")
         active_traits, items = set(), set()
         for trait in traits:
-            if not isinstance(trait, dict) or not isinstance(trait.get("name"), str):
+            if (not isinstance(trait, dict) or not isinstance(trait.get("name"), str)
+                    or not trait["name"].strip()):
                 raise DataQualityError("Trait lacks a valid name.")
             # Riot can omit zero-valued fields. Missing tier_current means inactive.
             tier = trait.get("tier_current", 0)

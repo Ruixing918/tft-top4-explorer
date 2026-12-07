@@ -19,3 +19,6 @@ Concise entries summarize the principal assistance and design decisions.
   Kept an identifier-free real specimen locally. The public repository instead
   supplies fetching code and a labeled synthetic demo. The check-in PDF and real
   progress output remain local for direct course submission.
+- Added batch collection and offline snapshot verification with Codex. Kept
+  explicit cohort filters, per-match deduplication, resumable queues, and a scan
+  of integer feature totals for reproducibility; real payloads remain local.

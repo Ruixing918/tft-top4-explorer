@@ -1,4 +1,4 @@
-"""Step-one CLI: download a small sample and inspect its data quality."""
+"""Collect, inspect, and freeze a bounded real-data cohort for offline analysis."""
 
 import argparse
 import json
@@ -9,6 +9,7 @@ from pathlib import Path
 from .api import PLATFORM_ROUTES, RiotAPIError, RiotClient
 from .config import get_api_key
 from .models import DataQualityError, parse_ranked_match
+from .scope import AnalysisScope, utc_seconds
 
 
 def inspect_match(payload: dict) -> bool:
@@ -35,7 +36,7 @@ def inspect_match(payload: dict) -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     """Collect raw responses or inspect an existing local response without a key."""
-    parser = argparse.ArgumentParser(description="TFT Top-4 Explorer: first real-data check")
+    parser = argparse.ArgumentParser(description="TFT Top-4 Explorer: collection and offline snapshots")
     commands = parser.add_subparsers(dest="command", required=True)
     collect = commands.add_parser("collect", help="Collect a small real sample from one player's history")
     collect.add_argument("--riot-id", required=True, help="Complete Riot ID, e.g. PlayerName#NA1")
@@ -44,6 +45,27 @@ def main(argv: list[str] | None = None) -> int:
     collect.add_argument("--output", type=Path, default=Path("data/raw"))
     inspect = commands.add_parser("inspect", help="Inspect a raw match JSON without accessing the API")
     inspect.add_argument("file", type=Path)
+    batch = commands.add_parser("batch", help="Resume bounded collection from participant histories")
+    batch.add_argument("--riot-id", help="Required on first run; not needed after seed is saved")
+    batch.add_argument("--platform", choices=PLATFORM_ROUTES, default="na1")
+    batch.add_argument("--set-number", type=int, default=19)
+    batch.add_argument("--start-utc", default="2026-12-01T00:00:00Z")
+    batch.add_argument("--end-utc", default="2026-12-08T00:00:00Z")
+    batch.add_argument("--target", type=int, default=1000)
+    batch.add_argument("--request-budget", type=int, default=1500)
+    batch.add_argument("--max-players", type=int, default=300)
+    batch.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
+    batch.add_argument("--state-dir", type=Path, default=Path("data/local/collection"))
+    freeze = commands.add_parser("freeze", help="Freeze accepted records without an API key")
+    freeze.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
+    freeze.add_argument("--state-dir", type=Path, default=Path("data/local/collection"))
+    freeze.add_argument("--output", type=Path, default=Path("data/local/snapshot"))
+    freeze.add_argument("--archive", type=Path, help="Optional course-private ZIP path, e.g. under output/data/")
+    verify = commands.add_parser("verify-data", help="Verify and load a frozen real snapshot offline")
+    verify.add_argument("--snapshot", type=Path, default=Path("data/local/snapshot"))
+    package = commands.add_parser("package", help="Package an existing verified snapshot for private course use")
+    package.add_argument("--snapshot", type=Path, default=Path("data/local/snapshot"))
+    package.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "inspect":
@@ -51,6 +73,41 @@ def main(argv: list[str] | None = None) -> int:
             if not isinstance(payload, dict):
                 raise ValueError("The match file must contain a JSON object.")
             return 0 if inspect_match(payload) else 2
+        if args.command == "batch":
+            from .collection import BatchCollector
+
+            scope = AnalysisScope(args.platform, args.set_number, utc_seconds(args.start_utc), utc_seconds(args.end_utc))
+            client = RiotClient(get_api_key(), args.platform)
+            collector = BatchCollector(client, scope, args.raw_dir, args.state_dir)
+            print("Scope: " + scope.describe(), flush=True)
+            report = collector.run(
+                target=args.target, riot_id=args.riot_id, request_budget=args.request_budget,
+                max_players=args.max_players,
+            )
+            print("Collection phase: " + report["phase"], flush=True)
+            return 0 if report["phase"] == "target_reached" else 2
+        if args.command == "freeze":
+            from .snapshot import freeze_snapshot, package_snapshot
+
+            manifest = freeze_snapshot(args.raw_dir, args.state_dir, args.output)
+            print(f"Frozen matches: {manifest['match_count']} | Records: {manifest['record_count']}")
+            print("Records SHA-256: " + manifest["records_sha256"])
+            if args.archive:
+                print("Archive SHA-256: " + package_snapshot(args.output, args.archive))
+            return 0
+        if args.command == "verify-data":
+            from .snapshot import load_snapshot
+
+            dataset = load_snapshot(args.snapshot)
+            print(f"Verified real snapshot: {dataset.manifest['match_count']} matches | {len(dataset.records)} records")
+            print("Top-four records: " + str(sum(record.top_four for record in dataset.records)))
+            print("No API key or network request was used.")
+            return 0
+        if args.command == "package":
+            from .snapshot import package_snapshot
+
+            print("Archive SHA-256: " + package_snapshot(args.snapshot, args.output))
+            return 0
         if not 1 <= args.count <= 20:
             parser.error("For this initial check, --count must be between 1 and 20.")
         client = RiotClient(get_api_key(), args.platform)
@@ -87,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Saved/cached responses: {len(match_ids)} | Analysis-ready matches: {valid}")
         print("Raw responses remain local in data/raw; no ranking has been computed yet.")
         return 0 if valid else 2
-    except (RiotAPIError, ValueError, OSError) as error:
+    except (RiotAPIError, ValueError, OSError, KeyError, TypeError) as error:
         print(f"Error: {error}")
         return 1
 
