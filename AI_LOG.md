@@ -46,3 +46,16 @@ Concise entries summarize the principal assistance and design decisions.
   than assuming the developer environment was sufficient. Heavy implementation
   assistance is recorded here; the student must understand the code and record
   the required personal explanation. No AI narration substitutes for that defense.
+
+## 2026-12-07 - Player-directed redesign
+
+- The user rejected verbose interface caveats and generic detail/comparison pages,
+  and requested a game introduction, category-filtered rankings and champion builds.
+  Kept that direction; moved methods/limitations into documentation.
+- Researched public Riot names and solo-trait/item categories. Kept positive
+  ordinary/artifact allowlists, excluding solo traits (including Seraphine states),
+  Radiant/emblem/support/utility entries; retained exact identities for provenance.
+- Reused existing real raw matches to enrich actual champion-copy loadouts instead
+  of collecting more data. Changed recommendation counting to same-copy equipment,
+  added an independent scan and cross-owner/cross-copy falsification cases, and
+  updated offline reproduction to require the four-file snapshot.

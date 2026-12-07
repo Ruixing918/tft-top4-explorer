@@ -1,5 +1,20 @@
 # Completion iterations - December 7, 2026
 
+## Current revision - player-directed champion builds
+
+- Replaced repeated provenance/caveat banners with a short game introduction and
+  project purpose. Removed generic detail/comparison navigation.
+- Kept rankings and added champion rankings, positive regular-trait/ordinary-item/
+  artifact categories. Excluded solo traits and unwanted item families.
+- Replaced generic comparisons with champion equipment recommendations and an
+  optional already-equipped standard item. Enriched existing matches with actual
+  copy loadouts; no additional data collection.
+- Bound unit data to the original board snapshot, added same-copy ownership tests,
+  independent recommendation verification, and current recording/reproduction docs.
+
+The passes below describe the preceding version; current behavior is defined by
+SPEC.md and the player-directed revision above.
+
 These are three refinement passes on the existing collector, analysis engine, and
 Streamlit app, not three different datasets. No recorded observations are altered
 to improve a displayed ranking.

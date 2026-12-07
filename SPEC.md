@@ -1,251 +1,191 @@
-# TFT Top-4 Explorer - system contract
+# TFT Top-4 Explorer - implemented contract
 
-**Status: implemented contract, December 7, 2026.** Scoped batch collection,
-deduplication, bounded participant-history discovery, checkpoints, offline
-snapshots, indexed rankings/details/queries/comparisons, an independent scan,
-and correctness/performance evaluation are implemented. Both CLI and bilingual
-Streamlit expose the three exploration modes. A release-check script verifies the
-real snapshot, independent reference results, and all three offline views.
+## 1. Purpose, inputs, outputs
 
-## 1. Purpose, inputs, outputs, and limits
+The player-facing Streamlit application has two navigation entries:
 
-Explore associations between recorded final-board traits/items and top-four
-finishes in a bounded North American TFT standard-ranked sample. Initial analysis
-scope: platform `na1`, queue `1100`, Set `19`, and match timestamps in the UTC window
-`2026-12-01T00:00:00Z <= game_datetime < 2026-12-08T00:00:00Z`.
-The collection target is configurable (initially 1,000 unique matches), subject to
-API availability; actual accepted counts are stored in the private manifest. The EUW collector remains
-available for access checks but EUW records will not be mixed into the NA analysis.
+1. Rankings of champions, regular traits, standard completed items, or artifacts.
+2. Champion builds, with unconditional item recommendations and an optional
+   equipped-item condition for same-champion equipment pair queries.
 
-Inputs: locally cached Riot match JSON. An identifier-free real specimen is kept
-locally for inspection; the public repository contains collector code and synthetic
-demo/test data, not real participant payloads or real-match progress evidence.
-Implemented CLI/Streamlit outputs: (1) trait/item rankings,
-(2) searchable feature details with placement distribution, and (3) combined
-filters and cohort comparisons. Combined queries exercise the inverted index.
+These provide three distinct data-exploration interactions: ranking/search,
+champion-specific recommendations, and conditional equipment-combination queries.
+The two recommendation interactions exercise a champion/item inverted index.
 
-This is a historical sample explorer. It does not estimate causal effects,
-guarantee a future finish, represent a random sample of the whole server, or
-reconstruct mid-game choices. Matches found through selected seed players are a
-convenience sample; all eight accepted participants are retained. Observations
-from the same match, and repeated appearances by the same player, are dependent.
-Unique traits and special equipment can occur predominantly in strong final
-boards. An unadjusted high rate is not evidence that acquiring the feature causes
-that advantage; the first version does not control for game-state differences.
-Discovery is breadth-first, capped at 100 history IDs per player and 10,000
-discovered players; each invocation also has configurable API-call/player limits.
+Inputs are a verified real board snapshot, its verified per-champion loadout
+companion, and complete public Riot name/classification metadata. Missing/corrupt
+inputs fail explicitly. Synthetic test/demo data never substitutes for real results.
+The interface contains a brief game introduction and purpose; provenance, methods,
+and limitations are documented here and in README instead of displayed as banners.
 
-## 2. Data contract and statistical definitions
+The collection default is NA1, standard-ranked queue 1100, Set 19, match timestamps
+in UTC `[2026-12-01T00:00:00Z, 2026-12-08T00:00:00Z)`. This is a convenience sample
+frozen at collection time, not a census of the completed window or the server.
+The collector supports a separate EUW scope, but samples are not combined.
 
-### Sources and provenance
+## 2. Data contract and statistical behavior
 
-- **Riot Account API:** resolve a complete `gameName#tagLine` to a PUUID for history
-  lookup. Account identifiers are used for collection, not shown in analysis.
-- **Riot TFT Match API v1:** fetch recent IDs and full match responses through the
-  `americas` routing host. Real data, not generated observations, populate results.
-- **Public Riot Data Dragon names:** complete trait/item catalogs for release
-  `16.23.1` in `en_US` and `zh_CN`, bundled under `data/catalog/`. Exact `id`/`name`
-  pairs label features without changing observations or merging IDs. Images are
-  not fetched. Source URLs, versions, assembly time, and semantic hashes record
-  provenance. Missing names fall back to IDs; duplicate names retain ID qualifiers.
-  The display release does not establish a match's exact patch. Public catalogs
-  retain all source entries, not just features observed in the private sample.
-- Documentation: <https://developer.riotgames.com/api-details/tft-match-v1>
-  and <https://developer.riotgames.com/docs/portal>.
-- Raw responses remain local under `data/raw/`; each downloaded match has a
-  provenance sidecar with source, routing, match ID, and UTC fetch time. A
-  whitelisted, identifier-free specimen remains local under `data/sample/`.
-  Neither folder is published. `data/demo/` is explicitly synthetic and must
-  never populate substantive rankings or be reported as downloaded match data.
+### Real source and normalization
 
-| Field | Meaning and handling |
+Authenticated Riot Account API resolves a Riot ID to a collection identifier. TFT
+Match API supplies histories/details through regional routes. Raw JSON and account
+identifiers stay local. Every accepted match has canonical response hashes and
+fetch provenance; collection uses cached details, bounded retries/pacing,
+deduplication, resumable checkpoints and bounded participant-history discovery.
+
+| Source field | Required behavior |
 | --- | --- |
-| `metadata.match_id` | Match identity; use once in a dataset. Identical duplicates are skipped; conflicting copies must be flagged rather than silently merged. |
-| `info.queue_id` | Accept standard-ranked `1100` only. Do not infer mode from number of players. |
-| `info.tft_set_number` | Require Set 19 in batch collection and snapshots. The quick `inspect` command checks board quality only; it is also used for the separate synthetic demo. |
-| `info.game_datetime` | Match timestamp in milliseconds since Unix epoch; use for the explicit UTC analysis window. |
-| `info.game_version` | Retain the reported string. A placeholder such as `TFT Unreal Version ?.?.?.?` means exact patch is unknown. Do not relabel it using the collection date. The window may span balance changes. |
-| `participants[].placement` | An integer, excluding booleans, from 1 to 8. Accept eight participants only when placements 1-8 occur exactly once. |
-| `traits[].name`, `tier_current` | Preserve the source identifier; include a trait only when its integer activation tier is positive. Omitted zero-valued activation means inactive. First-version rankings combine active tiers of the same trait; they do not claim a specific unit threshold. |
-| `units[].itemNames` | Preserve nonempty string identifiers. Deduplicate across the whole final board. Missing/empty item lists mean no recorded equipped item unless numeric `items` indicate an unsupported mapping. |
-| `units[].character_id`, `tier`, `rarity` | Retain in the real specimen for future inspection; not used as causal controls or hero-specific recommendations in the first version. |
+| `metadata.match_id` | Match identity; one accepted response per ID. Changed cached responses fail verification. |
+| `info.queue_id`, `tft_set_number`, `game_datetime` | Validate standard ranked, declared set and half-open UTC time window locally. Timestamp is match time in milliseconds, not fetch time. |
+| `info.game_version` | Retain reported string. Placeholders do not prove an exact patch. |
+| `participants[].placement` | Exactly eight participants with integer placements 1-8, each once. Booleans are not valid ranks. |
+| `traits[].name`, `tier_current` | Active only when integer tier > 0; omitted zero means inactive. Combine active tiers under one exact trait ID. |
+| `units[].character_id` | Exact champion identity for equipment ownership. Never assign equipment using board trait names. Missing IDs reject unit enrichment. |
+| `units[].itemNames` | Validate nonempty strings; deduplicate within a copy. Numeric-only equipment with no names requires a mapping and is rejected by the board quality gate. |
 
-The current conservative gate rejects a whole match when any participant has
-missing/empty units or traits, malformed relevant fields, or numeric-only item
-IDs without usable names. Such exclusions can remove legitimate unusual boards;
-they are not proof that the match itself was invalid. The batch collector records
-excluded counts and reasons. Unsupported fields are never filled with invented
-observations. Display-name cleaning removes the exact `DA_` prefix and
-`19_UniqueTrait` suffix from matching trait IDs, so `DA_Teemo19_UniqueTrait`
-displays as `Teemo` in both languages, ahead of localized catalog labels. The
-source ID remains intact in normalized records, indexing, filters, and exports.
-Other unknown feature IDs remain IDs; display labels never merge IDs.
+Missing/empty units or trait lists reject a whole match under the conservative
+quality gate. This may exclude legitimate unusual boards and bias the sample;
+exclusion counts/reasons are retained. No missing observation is invented.
 
-### Observation and counting rules
+`ParticipantRecord` represents one player board, identity `(match_id, placement)`.
+It stores activated traits and a union of equipped item IDs, each once per board.
+`ChampionBoard` represents one champion type on one board, identity
+`(match_id, placement, character_id)`. It preserves a tuple of separate immutable
+copy loadouts. A requested item combination must be contained in at least one
+single loadout; unions across copies or champions are forbidden. Multiple matching
+copies still contribute one board to sample counts.
 
-One observation is **one player's final board in one accepted match**, uniquely
-identified by `(match_id, placement)` after complete-match validation. A feature
-means an activated trait or a distinct equipped item identifier. The first version
-includes all reported equipped item types; it does not merge components, standard,
-radiant, or artifact items or assert that they are directly comparable.
+The board snapshot is `manifest.json` plus `records.jsonl`. Enrichment re-reads
+only accepted raw responses, verifies original hashes, and writes `units.jsonl`
+and `unit_manifest.json`. The unit manifest records the parent board hash, unit
+file SHA-256, record count and expected per-champion integer totals. Offline loading
+verifies hashes, unique identities, full board coverage, equal per-board equipment
+unions, record counts and champion totals. Altered same-size/same-mtime files also
+invalidate the Streamlit content cache. A complete private archive has all four
+files; it contains no key/account fields. Match IDs remain for provenance.
 
-For a selected cohort C and feature f:
+### Public static metadata and classification
 
-- `n`: number of records in C that contain f; a board counts at most once for f.
-- `top4_count`: those n records whose placement is at most 4; fourth counts.
-- `top4_rate = top4_count / n`.
-- `average_placement = sum(placement) / n`.
-- `presence_rate = n / len(C)`; percentages across different features need not sum
-  to 100 because a board can contain multiple features.
-- Empty denominators produce no percentage/mean (`None`, displayed as unavailable),
-  never zero or an exception. Placement distribution has eight count bins.
+Riot Data Dragon release `16.23.1` supplies full champion/trait/item name catalogs in
+`en_US` and `zh_CN`, stored under `data/catalog/` with source URLs and payload hashes.
+Name metadata is separate from analysis identity. Both Akali forms retain distinct
+IDs and display qualifiers. Champion names are not guessed from trait names.
 
-Default ranking eligibility: `n >= 30`; the threshold is a positive integer the
-user can change. This is a display rule, not a guarantee of statistical certainty.
-Sort by top-four rate descending, sample count descending, then source ID ascending.
-Rank before taking the requested top k. Round only for display. If no feature
-qualifies, report that explicitly. The one-match specimen is for reproducibility,
-not a basis for recommendations.
-Alternative orders are average placement ascending, or presence/sample count
-descending; ties use support descending then ID ascending. Exact rational values
-are used for rate/mean ordering. Details may show a low-support feature even when
-it is ineligible for a ranking. An unknown feature has count zero but no top-four
-rate or mean; its presence is zero only when the base cohort is nonempty.
+`classification.json` is a disjoint, exact-ID allowlist: standard completed items,
+artifacts, regular traits. It uses the complete public metadata and documented
+rules, not observed win rates. Ordinary and artifact IDs cannot overlap.
 
-Combined filters use AND semantics: every chosen trait/item must occur on the
-same board. No filters select all records in scope. Unknown IDs yield an empty
-cohort. Comparisons must show both sample sizes and the exact filters; they remain
-descriptive and do not imply equipment causes the observed difference.
+- Exclude all `UniqueTrait` IDs and Seraphine's Indie/Rising Star/Superstar states.
+- Exclude non-combat Mystical Instrument from regular traits. Keep R&B, which has
+  two champions, despite its first breakpoint being one.
+- Ordinary items are the explicit 36 craftable combat-item IDs. Artifacts are the
+  explicit 32 current `DA_Artifact_`/`DA_Item_Artifact_` entries.
+- Exclude emblems, Radiant versions, components, support items, team-size items,
+  consumables and set-specific special rewards from both requested item groups.
+- Unclassified future/unknown IDs do not silently become ordinary items.
 
-### Snapshot implementation and final real-data reproduction acceptance
+Full public metadata is preserved; filtering excludes categories from exploration
+without rewriting raw source identities. Source links and category exceptions are
+in `data/catalog/README.md` and the classification file.
 
-`freeze` creates a snapshot from exactly the accepted collection catalog, while
-`verify-data` loads it without a live key or network request. Analysis commands use
-this loader by default, as does Streamlit. Synthetic fixtures remain a
-separate test/demo track and never replace missing analysis data.
+### Counts, ranking, recommendations
 
-The implemented snapshot package contains normalized real records, a schema version,
-the scoped match-time window, source/fetch provenance, cleaning/filtering rules,
-accepted/excluded counts, and SHA-256 file checksums. Account identifiers and API
-keys are excluded. The package will remain outside the public repository and be
-provided through a course-private submission channel; access for the grader must
-be checked before final hand-in. Public fetching code remains the alternate path
-for refreshing data, not the only way to reproduce submitted results.
+For a feature and its qualifying board cohort: sample `n` is unique matching
+boards; top-four count is placement <= 4; rate is top-four count / n; average
+placement is placement sum / n. Empty means/rates are unavailable. A complete
+unfiltered game necessarily contributes four top-four observations out of eight.
 
-README instructions specify how to place/extract the snapshot in ignored
-`data/local/` and verify it. Snapshot/CLI paths use Python's standard library.
-Streamlit dependencies are pinned in `requirements.txt`; README provides install,
-test, and interface-start commands.
-Integrity and schema checks fail when data is missing or altered. Expected global
-counts and per-feature sample/top-four counts and placement sums are frozen in
-the private manifest and checked on load. `verify-analysis` also creates a stable
-SHA-256 fingerprint of default rankings in its private evidence JSON.
+Rankings require configurable positive support (default 30). Options are top-four
+rate descending, average placement ascending, or support descending. Exact
+fractions determine rate/mean order; ties use support descending and exact ID
+ascending. Localized names and rounding never affect ordering. Trait/item rankings
+use per-board presence; champion rankings use per-champion-board presence.
 
-Final acceptance: from a fresh clone plus that package, with no `.env` or API key
-and no network access during analysis, the grader can load the real data, pass
-the correctness checks, and reproduce the documented statistics and rankings.
-Timing measurements may vary by hardware and are not expected to match exactly.
-The initial one-match local specimen is only an access check. The submitted
-snapshot must be made from the completed collection; grader access and final
-interface/ranking reproduction are checked by `scripts/check_release.py`. Private
-archive access and the student's narrated recording remain final hand-in tasks.
+For a chosen champion, recommend up to five allowed items per category by exact
+average placement ascending, support descending, ID ascending. Require n >= 30 for
+each candidate. Both standard and artifact categories are evaluated separately.
 
-### Streamlit behavior
+With an optional standard item equipped, first select boards where that champion
+holds it. Require at least 30 such boards. For each other candidate, require both
+items on the same copy and at least 30 qualifying boards for that pair. Exclude the
+selected item itself. Sort the resulting pair cohorts by mean rank and return at
+most five per category. This ranks pairs against each other; it does not impose an
+additional improvement-over-baseline test. Repeated copies/equipment have no extra
+weight. All star levels are pooled; final-board items do not reveal when an item
+was crafted or whether some equipment was temporarily granted by game effects.
 
-The sidebar selects rankings, feature details, or combined filters/comparison.
-Base trait/item filters apply across modes; constraints are AND on the same board.
-The active base predicates are visible beside results; clearing them restores the
-unfiltered base without resetting the page. Combined comparisons show their full
-base-plus-additional predicates separately.
-Ranking search and the unit-specific-trait display filter apply before the shown
-top k, without changing the base cohort or rates. The suffix filter identifies
-only trait IDs ending `_UniqueTrait`; item types are not automatically classified
-or merged. A caption reports eligible and displayed feature counts. Ranking
-downloads include source IDs, display names, language/catalog release, filters,
-support threshold, order, and requested top k. Charts format backend statistics for display. Comparisons show both
-sample sizes, within-group placement proportions, and differences in percentage
-points; empty groups cannot produce a difference.
+With no eligible candidate, show the requested insufficient-data state; an empty
+category stays empty. The phrase discouraging crafting under insufficient support
+is a product recommendation rule, not statistical evidence that the item is weak.
+No fallback pads a top-five list. The UI's optional equipment dropdown contains
+only standard items. Chinese/English switches preserve current view and selection.
 
-The interface defaults to Simplified Chinese and also supports English. Language
-switches preserve active view, folder, and filters. Missing/corrupt real data shows
-recovery instructions rather than a synthetic fallback. Missing public names show
-IDs. Real-result JSON downloads are local outputs, not public uploads.
+### Reproduction and limits
 
-`st.cache_resource` reuses a verified dataset and read-only query index. Its key
-hashes actual manifest/record bytes; same-size/same-mtime changes invalidate and
-revalidate the data. Query methods do not mutate the shared resource; at most two
-dataset resources are retained. Names are read locally on rerun. The app binds
-to loopback and makes no runtime Riot/CDN requests. UI tests cover support/kind/base
-filters, conditional detail/comparison, empty groups, localization state, and cache
-invalidation; they use explicitly invented fixtures, not the real study sample.
+Provide real fetching code publicly and the exact frozen archive privately to the
+grader. README gives install, collection/enrichment, archive import, tests and
+startup commands. `check_release.py` runs tests and the three interactions with
+network/key lookup disabled during analysis. Tests use labeled synthetic fixtures;
+the substantive explorer uses only the real snapshot.
 
-## 3. DS&A decision, alternative, and complexity
+Final-board associations do not establish causal equipment benefits, guarantee a
+strategy or predict new games. Sampling is not random/rank stratified; same-game
+boards and repeated players are dependent. Unknown exact patches can mix balance
+changes. API missingness and complete-board exclusions may bias results. These
+limitations are documented here, not inserted as repeated player-facing captions.
 
-**Implemented choice:** a dictionary mapping namespaced feature keys such as
-`('trait', source_id)` and `('item', source_id)` to sets of observation IDs.
-Intersect postings starting with the smallest set. Keep observations separately
-and calculate statistics over the selected IDs. Namespacing prevents an item ID
-from being confused with a trait ID. `ParticipantRecord` already represents a
-board using immutable sets; `InvertedIndex`, `PlacementSummary`, `FeatureResult`,
-and `CohortComparison` represent the index and statistics separately.
+## 3. DS&A decision, independent alternative, scale
 
-**Straightforward alternative:** for every query, scan all scoped records and
-check their feature sets. This independent implementation is the correctness
-reference as well as a timing baseline. Both approaches should return the same
-records and statistics; the intended advantage is repeated-query performance.
-`baseline.py` shares domain types/argument validation, but no index, indexed
-aggregation helper, or ranking-sort helper.
+`ChampionEngine` maps `(champion_id, item_id)` to immutable sets of champion-board
+positions; `(champion_id, None)` indexes champion presence. Intersect smallest
+postings first, then verify multiple required items against individual copy
+loadouts. Omitting that last check creates false pairs across duplicate champions.
+Records and postings are separate domain objects with unique-identity invariants.
 
-Let N be record count, F total distinct feature occurrences across records,
-r query predicates, s the smallest posting size, m matched records, and K distinct
-features in a selected cohort. Hash operations have expected constant cost.
+`ScanChampionEngine` is the independent alternative. It scans all champion-board
+records and tests requested items against each copy. It shares result/domain types
+but no indexed selection, aggregation or recommendation ordering helper. Hand-
+calculated tests cover mistakes both implementations could otherwise share.
 
-| Operation | Scan baseline | Inverted index |
+Let U be champion-board records, F item-presence occurrences, r required items,
+s the smallest posting, c the maximum copies of one champion on a board, m matched
+records, and K candidate items. Expected hash-operation costs apply.
+
+| Operation | Full scan | Champion/item index |
 | --- | --- | --- |
-| Extra index build | None | O(N + F) time and space |
-| Single-feature query plus statistics | O(N) | O(s) after expected O(1) dictionary lookup |
-| r-feature AND query plus statistics | O(Nr) | O(r log r + rs + m), including posting-size sorting and starting with the smallest posting |
-| No-filter summary | O(N) | O(N); no general speedup is promised |
-| Complete ranking in a cohort | O(records + feature occurrences + K log K) | Same aggregation/sorting order once the cohort is selected |
+| Build | O(U) for an iterable; O(1) when reusing an existing tuple | O(U + F) time/space |
+| Query plus summary | O(U c r), with a constant check for no item | O(r log r + r s + s c r + m); same-copy verification needed for r > 1 |
+| Recommend K candidates | K repeated scan/summary operations plus O(K log K) sorting | K indexed query/summary operations plus O(K log K) sorting |
+| All-champion ranking | Scan per champion | Champion postings plus per-group summary and ranking sort |
 
-On small data, one-shot CLI use, or common features, the index may not pay for
-itself. `python -m tft_explorer benchmark` writes private evidence to
-`output/analysis/benchmark.json`: separate median index/scan build times,
-selection-only and selection-plus-statistics timings, peak index-allocation memory,
-and estimated queries needed to amortize extra construction. The same deterministic
-rare/common singles, real co-occurrences, unknown/all queries are used across
-quarter/half/full prefixes of the verified snapshot. Five warm repeats are the
-default; timing order alternates and results are not cached. Snapshot parsing and
-query construction are excluded from timing. Memory tracing runs separately.
-Every query's IDs/statistics must agree before timing begins. The artifact records
-Python/platform and the records SHA-256; it is supplied privately with course
-evidence or regenerated using the command. Hardware and query mix affect timings;
-no universal speedup or faster complete-ranking sort is promised. Generated stress
-data, if ever used, must be labeled and excluded from substantive TFT results.
+The original `AnalysisEngine`/`ScanEngine` also compare board-level traits/items.
+Index construction is O(N + board feature occurrences); complete feature ranking
+still aggregates selected boards and sorts features. No faster ranking-sort claim
+is made. Namespaces prevent equal trait/item text from colliding.
 
-## 4. Falsification line and evaluation plan
+`scripts/evaluate_builds.py` writes private verification and benchmark JSON. It
+checks every champion with a finite mix of absent/all, rare/common singles and
+actual same-copy pairs; recommendation ordering is checked for up to 12 spread
+champions. It measures the same deterministic query batch at quarter/half/full
+complete-match prefixes. Median warm batches, separate construction cost, no result
+cache; parsing is outside timing. Timing depends on hardware and mix. The scan
+still works at this scale; one isolated query can favor the simpler scan after
+construction is counted. The UI reuses the verified index across interactions.
 
-**If the index and an independent full scan disagree on selected observation IDs,
-sample counts, top-four counts, placement sums, or deterministic ranking order for
-the same accepted data and filters, the system violates its analysis contract.**
+## 4. Falsification line and evaluation
 
-`tests/test_analysis.py::test_falsification_contract_for_and_filters` is a focused
-check: a hand-calculated trait AND item query must select exactly the expected
-boards, with matching index/scan summaries. The surrounding suite checks all
-hand-feature pairs, namespaces, ties, unrounded sorting, empty denominators,
-support thresholds, and filtered presence denominators. A mutation test confirms
-the eval rejects an index that ignores filters. Collection/snapshot tests also
-cover repeated equipment, inactive traits, missing boards, duplicates, scope
-boundaries, integrity, bounded retries, and offline replay.
+**If indexed and independent full-scan queries disagree on selected observation
+IDs, sample counts, placement sums, top-four counts, or deterministic ranking and
+equipment recommendation order for the same accepted data and conditions, the
+system violates its analysis contract.**
 
-`python -m tft_explorer verify-analysis` additionally checks every observed feature
-against the frozen integer totals; selected multi-feature queries, ranks under all
-supported orders, and within-cohort comparisons of every observed trait and item
-in the selected contexts are checked against the independent
-scan. The private JSON records check counts, input SHA-256, and a deterministic
-default-ranking fingerprint. The suite is finite and does not claim to exhaust
-every possible filter combination. Both implementations still depend on the same
-source data contract; manual parser and statistical tests address shared mistakes.
-
-AI assistance is summarized in `AI_LOG.md`; using assistance does not replace
-understanding and explaining the implementation.
+`test_falsification_contract_for_and_filters` checks hand-calculated AND behavior.
+`test_champion_and_item_filters_do_not_mix_other_champions_or_copies` checks that
+actual same-copy ownership is required. An incorrect OR, board-level equipment
+union, cross-copy union, or duplicate weighting fails explicit expected results.
+Mutation tests verify the eval rejects ignoring filters, swapped item comparison
+groups and merged-copy equipment. Tests also cover exact sorting, support, empty
+results, classification, corrupted/foreign snapshots, offline behavior, bilingual
+state and cache invalidation. Real-data eval is finite and cannot exhaust every
+combination. The student records the required personal explanation; AI assistance
+and the user's scope corrections are recorded concisely in AI_LOG.md.

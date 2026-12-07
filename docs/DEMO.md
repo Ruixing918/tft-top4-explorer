@@ -1,70 +1,50 @@
-# Personal screen recording - target 4 minutes
+# Four-minute personal screen demonstration
 
-The supplied final-deliverables instructions require **your screen and your spoken
-explanation**, 3-5 minutes, in the order below. Read and understand the relevant
-code first. This guide is preparation, not a replacement recording or a claim that
-the defense has been completed. No slides are required.
+Install/import according to README and start `python -m streamlit run app.py`.
+Record your screen and your own voice. The guide prepares the defense; it is not
+an already completed video. Keep credentials and raw account responses closed.
 
-## Before recording
+## 0:00-1:45 - Three interactions
 
-- Import the course-private real snapshot. Install both requirements files.
-- Run `python scripts/check_release.py`, then `python -m streamlit run app.py`.
-- Use a readable desktop window. English is available in the sidebar; both
-  languages show the same observations. Keep credentials and raw responses closed.
-- Have SPEC.md, `tests/test_analysis.py`, and the benchmark JSON available locally.
-  Select ordinary trait/item examples with nonempty comparison groups beforehand.
-- Test your microphone. Use your own voice and explain the decisions in your own
-  words. Keep the private snapshot available to the grader.
+1. Rankings: switch between champion, regular-trait, standard-item and artifact
+   categories. Explain sample count, top-four rate and lower-is-better average rank.
+2. Champion recommendation: select a champion and show the standard/artifact
+   top-five lists. Items are actually on that champion, not merely on its team.
+3. Equipped-item query: choose one standard item already held. Show how the best
+   same-copy item combinations change. Insufficient samples yield no recommendation.
 
-## 0:00-1:45 - The running system
+The three interactions are within two navigation entries. Explain that multiple
+copies of one champion count once per board; separate copies do not create pairs.
 
-Introduce the question: which recorded final-board traits/items are associated with
-top-four finishes in this bounded ranked sample? Show the scope and sample counts.
-Explain that one observation is one player's board and fourth place counts.
+## 1:45-2:40 - DS&A comparison
 
-1. Rankings: switch trait/item, change support, and explain rate versus sample size.
-   Toggle the unique-trait display filter and explain why a spectacular rate need
-   not be actionable advice. Cleaning names does not merge source IDs.
-2. Details: choose a feature and read its support, average placement and eight-bin
-   distribution. Co-occurrences are frequent pairs, not estimated synergies.
-3. Filters/comparison: set one trait condition and compare an item inside that
-   cohort. State both group sizes and describe the gap in percentage points. Every
-   selected predicate is AND on the same board. Clear base filters if necessary.
+Show `ChampionEngine.select` and the SPEC complexity table. Explain champion/item
+postings, smallest-first intersection and the final same-copy check. Contrast the
+independent full scan. Read one measurement from the locally regenerated
+`output/analysis/champion-builds.json`, including construction cost. Describe why
+repeated selective queries can repay construction while one small query may not.
 
-## 1:45-2:40 - DS&A decision
+## 2:40-3:30 - Falsification and test
 
-Show the SPEC complexity table and a short part of `InvertedIndex.select`.
-Explain dictionary -> namespaced feature -> set of board IDs, smallest-first set
-intersection, versus the independent full scan. Show the measured sizes in your
-local benchmark and read one measured comparison. Include index construction:
-repeated queries can repay it, while one query on small data may favor scanning.
-Do not claim faster sorting or a universal speedup.
-
-## 2:40-3:30 - Falsification and actual test run
-
-Read the exact bold falsification sentence in SPEC.md. Show
-`test_falsification_contract_for_and_filters` and explain its hand-calculated
-expected boards. Run, on screen:
+Read the exact bold sentence from SPEC.md. Show and run:
 
 ```powershell
-python -m pytest tests/test_analysis.py::test_falsification_contract_for_and_filters -q
+python -m pytest tests/test_builds.py::test_champion_and_item_filters_do_not_mix_other_champions_or_copies -q
 ```
 
-Explain what OR-instead-of-AND or ignoring a filter would do to the selected IDs.
-If time allows, mention the separate mutation checks in `test_evaluation.py`.
+The invented fixture includes two copies of champion A with X and Y separately,
+and another champion holding both. Neither may count as A holding X and Y together.
+Explain which expected IDs catch those plausible errors. Test data is synthetic;
+the actual application dataset is real.
 
 ## 3:30-4:10 - One limitation
 
-Choose one and make its consequence concrete: convenience sampling, unknown exact
-patch, correlated boards/repeated players, or final-board game-state confounding.
-For example, a unique trait appearing on winning boards is not evidence that
-forcing it earlier causes wins. The system describes this sample; it does not
-forecast a new match. Stop before five minutes.
+Explain one concrete limitation from SPEC in your own words. For example,
+final-board item associations do not estimate what crafting that item earlier
+causes; star level, game state and repeated-player dependence are not controlled.
+The insufficient-data rule is a recommendation cutoff, not proof that an item is
+weak. Do not claim that a finite test suite checks every possible combination.
 
-## Hand-in
-
-Upload the repository link and your video file or accessible video link on Canvas.
-Supply the real snapshot and checksum through a permitted course-private file/link
-route so the grader can reproduce this exact sample without renewing a Riot key.
-The combined check-in is a separate PDF submission. Verify both submissions and
-the grader's access; a local Windows path is not a shareable data/video link.
+Stop before five minutes. Replay to check audio/readability. Submit the repository
+link and your video on Canvas, providing the complete private four-file snapshot
+and checksum through a permitted course-private route for grading.

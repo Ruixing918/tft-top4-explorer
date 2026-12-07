@@ -18,10 +18,10 @@ def main():
         "schema_version": 1, "provider": "Riot Data Dragon", "release": args.release,
         "assembled_at_utc": datetime.now(timezone.utc).isoformat(),
         "documentation": "https://developer.riotgames.com/docs/tft#data-dragon",
-        "sources": [], "traits": {}, "items": {},
+        "sources": [], "traits": {}, "items": {}, "champions": {},
     }
     for locale, language in (("en_US", "en"), ("zh_CN", "zh")):
-        for kind, plural in (("trait", "traits"), ("item", "items")):
+        for kind, plural in (("trait", "traits"), ("item", "items"), ("champion", "champions")):
             url = f"https://ddragon.leagueoflegends.com/cdn/{args.release}/data/{locale}/tft-{kind}.json"
             cache = args.cache_dir / f"{locale}-{kind}.json" if args.cache_dir else None
             if cache and cache.is_file():
@@ -46,7 +46,7 @@ def main():
     temporary = args.output.with_name(args.output.name + ".tmp")
     temporary.write_text(json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     temporary.replace(args.output)
-    print(f"Public catalog: {len(catalog['traits'])} traits, {len(catalog['items'])} items; no match data included.")
+    print(f"Public catalog: {len(catalog['traits'])} traits, {len(catalog['items'])} items, {len(catalog['champions'])} champions.")
 
 
 if __name__ == "__main__":

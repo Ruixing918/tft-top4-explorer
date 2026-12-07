@@ -29,6 +29,7 @@ class FeatureCatalog:
         self.provider = payload.get("provider", "")
         self.release = payload.get("release", "")
         self.entries = {}
+        self.champions = payload.get('champions', {})
         for plural, kind in (("traits", "trait"), ("items", "item")):
             for identifier, names in payload.get(plural, {}).items():
                 if not isinstance(names, dict):
@@ -68,7 +69,17 @@ class FeatureCatalog:
         values = (key.identifier, self.name(key), *self.entries.get(key, {}).values())
         return any(needle in value.casefold() for value in values)
 
+    def champion_name(self, identifier, language='zh'):
+        names = self.champions.get(identifier, {})
+        name = names.get(language) or names.get('en') or identifier
+        if identifier == 'DA_Akali_TrueDamage19':
+            return name + ('（真实伤害）' if language == 'zh' else ' (True Damage)')
+        if identifier == 'DA_AkaliKDA19':
+            return name + ('（K/DA）' if language == 'zh' else ' (K/DA)')
+        return name
+
 
 def is_unique_trait(key: FeatureKey) -> bool:
-    """Explicit ID-suffix display heuristic, not an inferred game balance rule."""
-    return key.kind == "trait" and key.identifier.casefold().endswith("_uniquetrait")
+    """Solo-artist IDs, including Seraphine's three named progression states."""
+    return key.kind == "trait" and (key.identifier.casefold().endswith("_uniquetrait")
+        or key.identifier in {'DA_Seraphine19_IndieTrait', 'DA_Seraphine19_RisingStarTrait', 'DA_Seraphine19_SuperstarTrait'})

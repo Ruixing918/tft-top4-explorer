@@ -170,12 +170,17 @@ def package_snapshot(directory: Path, archive: Path) -> str:
     """Create a course-private ZIP, after verification; return its SHA-256 checksum."""
     directory, archive = Path(directory), Path(archive)
     load_snapshot(directory)
+    unit_files = [directory / name for name in ('unit_manifest.json', 'units.jsonl')]
+    if any(path.exists() for path in unit_files):
+        from .unit_snapshot import load_units
+        load_units(directory)
     if archive.exists():
         raise ValueError("Snapshot archive already exists; use a new filename.")
     archive.parent.mkdir(parents=True, exist_ok=True)
     temporary = archive.with_name(archive.name + ".tmp")
     with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
-        for name in ("manifest.json", "records.jsonl"):
+        names = ['manifest.json', 'records.jsonl'] + ([path.name for path in unit_files] if all(path.exists() for path in unit_files) else [])
+        for name in names:
             bundle.write(directory / name, arcname=name)
     temporary.replace(archive)
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()

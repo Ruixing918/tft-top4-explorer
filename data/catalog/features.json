@@ -1,5 +1,383 @@
 {
-  "assembled_at_utc": "2026-12-07T10:08:20.702682+00:00",
+  "assembled_at_utc": "2026-12-07T19:55:07.267429+00:00",
+  "champions": {
+    "DA_19_Ahri": {
+      "en": "Ahri",
+      "zh": "阿狸"
+    },
+    "DA_AkaliKDA19": {
+      "en": "Akali",
+      "zh": "阿卡丽"
+    },
+    "DA_Akali_TrueDamage19": {
+      "en": "Akali",
+      "zh": "阿卡丽"
+    },
+    "DA_Alistar19": {
+      "en": "Alistar",
+      "zh": "阿利斯塔"
+    },
+    "DA_Alune19": {
+      "en": "Alune",
+      "zh": "拉露恩"
+    },
+    "DA_Amumu19": {
+      "en": "Amumu",
+      "zh": "阿木木"
+    },
+    "DA_Annie19": {
+      "en": "Annie",
+      "zh": "安妮"
+    },
+    "DA_Aphelios19": {
+      "en": "Aphelios",
+      "zh": "厄斐琉斯"
+    },
+    "DA_Ashe19": {
+      "en": "Ashe",
+      "zh": "艾希"
+    },
+    "DA_Aurora19": {
+      "en": "Aurora",
+      "zh": "阿萝拉"
+    },
+    "DA_Bard19": {
+      "en": "Bard",
+      "zh": "巴德"
+    },
+    "DA_BaronNashor19": {
+      "en": "Baron Nashor",
+      "zh": "纳什男爵"
+    },
+    "DA_Braum19": {
+      "en": "Braum",
+      "zh": "布隆"
+    },
+    "DA_Briar19": {
+      "en": "Briar",
+      "zh": "贝蕾亚"
+    },
+    "DA_Camille19": {
+      "en": "Camille",
+      "zh": "卡蜜尔"
+    },
+    "DA_DrMundo19": {
+      "en": "Dr. Mundo",
+      "zh": "蒙多医生"
+    },
+    "DA_Draven19": {
+      "en": "Draven",
+      "zh": "德莱文"
+    },
+    "DA_Ekko19": {
+      "en": "Ekko",
+      "zh": "艾克"
+    },
+    "DA_Elise19": {
+      "en": "Elise",
+      "zh": "伊莉丝"
+    },
+    "DA_Evelynn19": {
+      "en": "Evelynn",
+      "zh": "伊芙琳"
+    },
+    "DA_Ezreal19": {
+      "en": "Ezreal",
+      "zh": "伊泽瑞尔"
+    },
+    "DA_Galio19": {
+      "en": "Galio",
+      "zh": "加里奥"
+    },
+    "DA_Garen19": {
+      "en": "Garen",
+      "zh": "盖伦"
+    },
+    "DA_Gnar19": {
+      "en": "Gnar",
+      "zh": "纳尔"
+    },
+    "DA_Gragas19": {
+      "en": "Gragas",
+      "zh": "古拉加斯"
+    },
+    "DA_Graves19": {
+      "en": "Graves",
+      "zh": "格雷福斯"
+    },
+    "DA_Gwen19": {
+      "en": "Gwen",
+      "zh": "格温"
+    },
+    "DA_Illaoi19": {
+      "en": "Illaoi",
+      "zh": "俄洛伊"
+    },
+    "DA_Janna19": {
+      "en": "Janna",
+      "zh": "迦娜"
+    },
+    "DA_Jax19": {
+      "en": "Jax",
+      "zh": "贾克斯"
+    },
+    "DA_Jhin19": {
+      "en": "Jhin",
+      "zh": "烬"
+    },
+    "DA_Jinx19": {
+      "en": "Jinx",
+      "zh": "金克丝"
+    },
+    "DA_KSante19": {
+      "en": "K'Sante",
+      "zh": "奎桑提"
+    },
+    "DA_Kaisa19": {
+      "en": "Kai'Sa",
+      "zh": "卡莎"
+    },
+    "DA_Karthus19": {
+      "en": "Karthus",
+      "zh": "卡尔萨斯"
+    },
+    "DA_Katarina19": {
+      "en": "Katarina",
+      "zh": "卡特琳娜"
+    },
+    "DA_Kayle19": {
+      "en": "Kayle",
+      "zh": "凯尔"
+    },
+    "DA_Kayn19": {
+      "en": "Kayn",
+      "zh": "凯隐"
+    },
+    "DA_Kennen19": {
+      "en": "Kennen",
+      "zh": "凯南"
+    },
+    "DA_Kobuko19": {
+      "en": "Kobuko",
+      "zh": "可酷伯"
+    },
+    "DA_LeeSin19": {
+      "en": "Lee Sin",
+      "zh": "李青"
+    },
+    "DA_Leona19": {
+      "en": "Leona",
+      "zh": "蕾欧娜"
+    },
+    "DA_Lillia19": {
+      "en": "Lillia",
+      "zh": "莉莉娅"
+    },
+    "DA_Locke19": {
+      "en": "Locke",
+      "zh": "洛克"
+    },
+    "DA_Lucian19": {
+      "en": "Lucian",
+      "zh": "卢锡安"
+    },
+    "DA_Lulu19": {
+      "en": "Lulu",
+      "zh": "璐璐"
+    },
+    "DA_Lux19": {
+      "en": "Lux",
+      "zh": "拉克丝"
+    },
+    "DA_Malzahar19": {
+      "en": "Malzahar",
+      "zh": "玛尔扎哈"
+    },
+    "DA_Mel19": {
+      "en": "Mel",
+      "zh": "梅尔"
+    },
+    "DA_MissFortune19": {
+      "en": "Miss Fortune",
+      "zh": "厄运小姐"
+    },
+    "DA_Mordekaiser19": {
+      "en": "Mordekaiser",
+      "zh": "莫德凯撒"
+    },
+    "DA_Nasus19": {
+      "en": "Nasus",
+      "zh": "内瑟斯"
+    },
+    "DA_Neeko19": {
+      "en": "Neeko",
+      "zh": "妮蔻"
+    },
+    "DA_Nidalee19": {
+      "en": "Nidalee",
+      "zh": "奈德丽"
+    },
+    "DA_Nunu19": {
+      "en": "Nunu & Willump",
+      "zh": "努努和威朗普"
+    },
+    "DA_Olaf19": {
+      "en": "Olaf",
+      "zh": "奥拉夫"
+    },
+    "DA_Pyke19": {
+      "en": "Pyke",
+      "zh": "派克"
+    },
+    "DA_Qiyana19": {
+      "en": "Qiyana",
+      "zh": "奇亚娜"
+    },
+    "DA_Rakan19": {
+      "en": "Rakan",
+      "zh": "洛"
+    },
+    "DA_Rell19": {
+      "en": "Rell",
+      "zh": "芮尔"
+    },
+    "DA_RenataGlasc19": {
+      "en": "Renata Glasc",
+      "zh": "烈娜塔·戈拉斯克"
+    },
+    "DA_Renekton19": {
+      "en": "Renekton",
+      "zh": "雷克顿"
+    },
+    "DA_Samira19": {
+      "en": "Samira",
+      "zh": "莎弥拉"
+    },
+    "DA_Senna19": {
+      "en": "Senna",
+      "zh": "赛娜"
+    },
+    "DA_Seraphine19_Indie": {
+      "en": "Seraphine",
+      "zh": "萨勒芬妮"
+    },
+    "DA_Sett19": {
+      "en": "Sett",
+      "zh": "瑟提"
+    },
+    "DA_Shyvana19": {
+      "en": "Shyvana",
+      "zh": "希瓦娜"
+    },
+    "DA_Smeech19": {
+      "en": "Smeech",
+      "zh": "史密奇"
+    },
+    "DA_Sona19": {
+      "en": "Sona",
+      "zh": "娑娜"
+    },
+    "DA_Swain19": {
+      "en": "Swain",
+      "zh": "斯维因"
+    },
+    "DA_Syndra19": {
+      "en": "Syndra",
+      "zh": "辛德拉"
+    },
+    "DA_Taliyah19": {
+      "en": "Taliyah",
+      "zh": "塔莉垭"
+    },
+    "DA_Taric19": {
+      "en": "Taric",
+      "zh": "塔里克"
+    },
+    "DA_Teemo19": {
+      "en": "Teemo",
+      "zh": "提莫"
+    },
+    "DA_Thresh19": {
+      "en": "Thresh",
+      "zh": "锤石"
+    },
+    "DA_Tibbers19": {
+      "en": "Tibbers",
+      "zh": "提伯斯"
+    },
+    "DA_Tristana19": {
+      "en": "Tristana",
+      "zh": "崔丝塔娜"
+    },
+    "DA_TwistedFate19": {
+      "en": "Twisted Fate",
+      "zh": "崔斯特"
+    },
+    "DA_Varus19": {
+      "en": "Varus",
+      "zh": "韦鲁斯"
+    },
+    "DA_Vayne19": {
+      "en": "Vayne",
+      "zh": "薇恩"
+    },
+    "DA_Vi19": {
+      "en": "Vi",
+      "zh": "蔚"
+    },
+    "DA_Viego19": {
+      "en": "Viego",
+      "zh": "佛耶戈"
+    },
+    "DA_Vladimir19": {
+      "en": "Vladimir",
+      "zh": "弗拉基米尔"
+    },
+    "DA_Wukong19": {
+      "en": "Wukong",
+      "zh": "孙悟空"
+    },
+    "DA_Xayah19": {
+      "en": "Xayah",
+      "zh": "霞"
+    },
+    "DA_Yasuo19": {
+      "en": "Yasuo",
+      "zh": "亚索"
+    },
+    "DA_Yone19": {
+      "en": "Yone",
+      "zh": "永恩"
+    },
+    "DA_Yorick19": {
+      "en": "Yorick",
+      "zh": "约里克"
+    },
+    "DA_Yunara19": {
+      "en": "Yunara",
+      "zh": "芸阿娜"
+    },
+    "DA_Yuumi19": {
+      "en": "Yuumi",
+      "zh": "悠米"
+    },
+    "DA_Zac19": {
+      "en": "Zac",
+      "zh": "扎克"
+    },
+    "DA_Zeri19": {
+      "en": "Zeri",
+      "zh": "泽丽"
+    },
+    "DA_Ziggs19": {
+      "en": "Ziggs",
+      "zh": "吉格斯"
+    },
+    "DA_Zoe19": {
+      "en": "Zoe",
+      "zh": "佐伊"
+    }
+  },
   "documentation": "https://developer.riotgames.com/docs/tft#data-dragon",
   "items": {
     "DA_AdaptiveHelm": {
@@ -706,6 +1084,13 @@
       "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/tft-item.json"
     },
     {
+      "canonical_payload_sha256": "db12d56b8949e0aad1f0ab5a5957e170a240e1eadd05b62440c3f9b7479044a8",
+      "kind": "champion",
+      "locale": "en_US",
+      "reported_version": "16.23.1",
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/tft-champion.json"
+    },
+    {
       "canonical_payload_sha256": "3d7027e7d233a45b41484ded97931f6390099672992ad97e5942bd15466e3dd2",
       "kind": "trait",
       "locale": "zh_CN",
@@ -718,6 +1103,13 @@
       "locale": "zh_CN",
       "reported_version": "16.23.1",
       "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/zh_CN/tft-item.json"
+    },
+    {
+      "canonical_payload_sha256": "fe345969747c4331612a6b941ab95f2d5617612f02af44d9bd0cbf045363643f",
+      "kind": "champion",
+      "locale": "zh_CN",
+      "reported_version": "16.23.1",
+      "url": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/zh_CN/tft-champion.json"
     }
   ],
   "traits": {

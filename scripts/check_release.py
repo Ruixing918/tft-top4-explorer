@@ -47,20 +47,34 @@ def main():
     config.get_api_key = offline_only
     from tft_explorer.evaluation import verify_analysis
     from tft_explorer.snapshot import load_snapshot
+    from tft_explorer.unit_snapshot import load_units
+    from tft_explorer.builds import ChampionEngine
+    from tft_explorer.taxonomy import GameTaxonomy
+    from tft_explorer.catalog import FeatureCatalog
     from streamlit.testing.v1 import AppTest
 
     dataset = load_snapshot(args.snapshot)
     result["analysis"] = verify_analysis(dataset)
+    units,unit_manifest=load_units(args.snapshot,dataset)
+    engine=ChampionEngine(units)
+    taxonomy=GameTaxonomy.from_file(ROOT/'data/catalog/classification.json')
+    catalog=FeatureCatalog.from_file(ROOT/'data/catalog/features.json')
+    result['units_sha256']=unit_manifest['units_sha256']
     result["views"] = {}
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=45).run()
-    for mode in ("rank", "detail", "compare"):
-        if mode != "rank":
-            app.radio(key="mode").set_value(mode).run()
+    named=set(engine.champions()) & catalog.champions.keys()
+    champion=max(named,key=lambda key:len(engine.select(key)))
+    equipped=max(taxonomy.ordinary,key=lambda key:len(engine.select(champion,(key,))))
+    for mode in ("rank", "recommend", "pair"):
+        if mode=='recommend':
+            app.radio(key='mode').set_value('builds').run()
+            app.selectbox(key='build_champion').set_value(champion).run()
+        elif mode=='pair':
+            app.selectbox(key='build_equipped').set_value(equipped).run()
         if app.exception or app.error:
             raise AssertionError(f"Interface view failed: {mode}")
-        expected_boards = f"{len(dataset.records):,}"
-        if not any(metric.label == "Player boards" and metric.value == expected_boards for metric in app.metric):
-            raise AssertionError(f"Incorrect dataset shown in {mode}")
+        if not app.dataframe:
+            raise AssertionError(f"Expected real-data results in {mode}")
         result["views"][mode] = "passed"
     result.update(status="passed", network_connections="disabled", api_key_lookup="disabled")
     args.output.parent.mkdir(parents=True, exist_ok=True)

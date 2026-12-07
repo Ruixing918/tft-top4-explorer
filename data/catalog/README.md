@@ -1,26 +1,41 @@
-# Public display-name catalog
+# Public game names and classification
 
-`features.json` contains the complete public trait/item name lists from Riot Data
-Dragon release `16.23.1`, in English and Simplified Chinese. It contains no match
-records, player identifiers, usage counts, or statistics derived from the study
-sample. All entries from the four public endpoints are retained, not just names
-observed in the local snapshot. Source URLs, release, assembly time, and semantic
-payload hashes are stored in the file.
+`features.json` retains full Riot Data Dragon trait/item/champion name catalogs in
+English and Chinese, with six source URLs, release and payload hashes. It contains
+no matches, accounts, counts or real-data statistics. `classification.json` also
+contains public IDs only; it is not derived from observed performance.
 
-The catalog is used only to label exact source IDs. It never changes or merges
-analysis records. Trait IDs matching `DA_<name>19_UniqueTrait` display `<name>`
-in both languages (for example, `DA_Teemo19_UniqueTrait` becomes `Teemo`), taking
-precedence over the catalog's localized name. This removes only the exact prefix
-and suffix; source IDs and counts stay unchanged. Search still accepts the
-original ID and catalog names. Other unknown IDs fall back to the ID itself; duplicate human-readable
-names are qualified with IDs. The release used for labels is not evidence of a
-match's exact balance patch. The app reads this file locally and does not fetch
-assets, labels, or match data at runtime.
+Sources:
 
-Optional refresh (network needed, no Riot key):
+- [Riot static-data documentation](https://developer.riotgames.com/docs/tft#data-dragon)
+  and the pinned six JSON source URLs recorded in `features.json`.
+- [Riot's Prismatic Tour overview](https://teamfighttactics.leagueoflegends.com/en-sg/news/media/tft-set-19-prismatic-tour-overview/)
+  identifies solo traits and Seraphine's three progression states. R&B has Mel and
+  Rell and remains a regular trait. Mystical Instruments are a special mechanic.
+- [Riot patch 19.1](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/)
+  distinguishes core items, Radiant items and artifacts.
+- [Set 19 support-item guide](https://lolchess.gg/items/set19/guide?hl=en&type=support)
+  identifies Chalice, Randuin, Zeke and Zz'Rot as support rather than ordinary
+  completed items or artifacts.
+
+The standard-item group is a positive allowlist of 36 craftable combat items.
+The artifact group contains 32 exact IDs, including the differently prefixed
+`DA_Item_Artifact_TalismanOfAscension`. Ordinary/artifact groups are disjoint.
+Emblems, Radiant variants, components, support/team-size items, consumables and
+set-specific rewards are excluded. Unknown IDs do not default to ordinary.
+
+Exclude all `_UniqueTrait` IDs and Seraphine's Indie/RisingStar/Superstar traits.
+Exclude the non-combat Mystical Instrument category. Exact IDs remain unchanged
+in raw data and snapshots; these are exploration allowlists, not identity rewrites.
+The full catalog remains available for source-name lookup. The two Akali forms
+have distinct IDs and readable display qualifiers.
+
+Rebuild from public sources:
 
 ```powershell
 python scripts/fetch_catalog.py --release 16.23.1
+python scripts/build_classification.py
 ```
 
-Reference: <https://developer.riotgames.com/docs/tft#data-dragon>.
+No runtime network requests are made by the app. A future set needs reviewed
+classification rules rather than blindly reusing this set's ordinary-item list.

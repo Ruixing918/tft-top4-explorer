@@ -1,129 +1,137 @@
-"""App-level flows use a deliberately invented eight-board fixture, never Riot data."""
+"""Player-facing rankings/build flows use explicitly invented complete matches."""
 
 import hashlib
-import json
 import os
 from pathlib import Path
 
 import pytest
 
-pytest.importorskip("streamlit", reason="Install requirements.txt to run interface tests")
+pytest.importorskip('streamlit',reason='Install requirements.txt for UI tests')
 from streamlit.testing.v1 import AppTest
-
+from tft_explorer.models import ParticipantRecord
 from tft_explorer.scope import AnalysisScope
 from tft_explorer.snapshot import feature_totals
-from tft_explorer.storage import canonical_bytes, write_json_atomic
-from test_analysis import boards
+from tft_explorer.storage import canonical_bytes,write_json_atomic
 
-
-APP = Path(__file__).resolve().parent.parent / "app.py"
+APP=Path(__file__).resolve().parent.parent/'app.py'
+AHRI='DA_19_Ahri'
+X,Y,Z='DA_Deathblade','DA_GuinsoosRageblade','DA_WarmogsArmor'
+ART='DA_Artifact_BlightingJewel'
 
 
 @pytest.fixture
-def ui_snapshot(tmp_path, boards, monkeypatch):
-    """Serialize test boards in the snapshot schema solely to exercise UI loading."""
-    rows = [{
-        "record_id": f"NA1_TEST_UI:{record.placement}", "match_id": "NA1_TEST_UI",
-        "placement": record.placement, "active_traits": sorted(record.active_traits),
-        "items": sorted(record.items), "game_datetime": 1796342400000,
-        "queue_id": 1100, "set_number": 19, "reported_version": "TEST_UI_ONLY",
-    } for record in boards]
-    encoded = b"".join(canonical_bytes(row) for row in rows)
-    snapshot = tmp_path / "snapshot"
+def ui_snapshot(tmp_path,monkeypatch):
+    snapshot=tmp_path/'snapshot'
     snapshot.mkdir()
-    (snapshot / "records.jsonl").write_bytes(encoded)
-    write_json_atomic(snapshot / "manifest.json", {
-        "schema_version": 1, "data_kind": "real_api_snapshot", "normalization": "per_board_feature_presence_v1",
-        "scope": AnalysisScope().to_dict(), "records_file": "records.jsonl",
-        "records_sha256": hashlib.sha256(encoded).hexdigest(), "source_matches": {"NA1_TEST_UI": {}},
-        "match_count": 1, "record_count": 8, "top4_count": 4,
-        "expected_feature_totals": feature_totals(boards),
+    rows,unit_rows,boards=[],[],[]
+    gear=[{X,Y},{X,Y},{Y},{X,ART},{X,Z},{Z},{Z},{Y}]
+    for match in range(40):
+        mid=f'NA1_TEST_UI_{match}'
+        for rank,items in enumerate(gear,1):
+            traits=frozenset({'DA_Frontman19','DA_Rakan19_UniqueTrait','DA_Seraphine19_SuperstarTrait'})
+            all_items=frozenset(items|{Z})
+            boards.append(ParticipantRecord(mid,rank,traits,all_items))
+            rows.append({'record_id':f'{mid}:{rank}','match_id':mid,'placement':rank,
+                         'active_traits':sorted(traits),'items':sorted(all_items),'game_datetime':1796342400000,
+                         'queue_id':1100,'set_number':19,'reported_version':'TEST_UI_ONLY'})
+            for champion,loadout in ((AHRI,items),('DA_Garen19',{Z})):
+                unit_rows.append({'match_id':mid,'placement':rank,'champion':champion,'loadouts':[sorted(loadout)]})
+    encoded=b''.join(canonical_bytes(row) for row in rows)
+    records_hash=hashlib.sha256(encoded).hexdigest()
+    (snapshot/'records.jsonl').write_bytes(encoded)
+    write_json_atomic(snapshot/'manifest.json',{
+        'schema_version':1,'data_kind':'real_api_snapshot','normalization':'per_board_feature_presence_v1',
+        'scope':AnalysisScope().to_dict(),'records_file':'records.jsonl','records_sha256':records_hash,
+        'source_matches':{f'NA1_TEST_UI_{i}':{} for i in range(40)},'match_count':40,'record_count':320,
+        'top4_count':160,'expected_feature_totals':feature_totals(boards),
     })
-    monkeypatch.setenv("TFT_SNAPSHOT_DIR", str(snapshot))
-    monkeypatch.setenv("TFT_UI_LANG", "en")
-    monkeypatch.delenv("RIOT_API_KEY", raising=False)
+    unit_bytes=b''.join(canonical_bytes(row) for row in unit_rows)
+    (snapshot/'units.jsonl').write_bytes(unit_bytes)
+    write_json_atomic(snapshot/'unit_manifest.json',{
+        'schema_version':1,'normalization':'one_champion_per_board_preserving_copy_loadouts_v1',
+        'board_records_sha256':records_hash,'units_sha256':hashlib.sha256(unit_bytes).hexdigest(),
+        'record_count':640,'expected_champion_totals':{
+            key:{'sample_count':320,'top4_count':160,'placement_sum':1440} for key in (AHRI,'DA_Garen19')},
+    })
+    monkeypatch.setenv('TFT_SNAPSHOT_DIR',str(snapshot))
+    monkeypatch.setenv('TFT_UI_LANG','en')
+    monkeypatch.delenv('RIOT_API_KEY',raising=False)
     return snapshot
 
 
-def test_missing_snapshot_is_clear_and_never_falls_back_to_demo(tmp_path, monkeypatch):
-    monkeypatch.setenv("TFT_SNAPSHOT_DIR", str(tmp_path / "missing"))
-    monkeypatch.setenv("TFT_UI_LANG", "en")
-    app = AppTest.from_file(str(APP), default_timeout=30).run()
+def test_missing_data_has_one_actionable_message_and_no_fake_results(tmp_path,monkeypatch):
+    monkeypatch.setenv('TFT_SNAPSHOT_DIR',str(tmp_path/'missing'))
+    monkeypatch.setenv('TFT_UI_LANG','en')
+    app=AppTest.from_file(str(APP),default_timeout=30).run()
+    assert not app.exception and 'Import the complete data package' in app.error[0].value
+    assert len(app.dataframe)==0
+
+
+def test_rank_categories_filter_solo_traits_and_equipment_families(ui_snapshot):
+    app=AppTest.from_file(str(APP),default_timeout=30).run()
+    assert not app.exception and len(app.dataframe)==1
+    assert set(app.dataframe[0].value['Name'])=={'Ahri','Garen'}
+    app.radio(key='rank_category').set_value('trait').run()
+    assert list(app.dataframe[0].value['Name'])==['Frontman']
+    app.radio(key='rank_category').set_value('ordinary').run()
+    assert set(app.dataframe[0].value['Name'])=={'Deathblade',"Guinsoo's Rageblade","Warmog's Armor"}
+    app.radio(key='rank_category').set_value('artifact').run()
+    assert list(app.dataframe[0].value['Name'])==['Blighting Jewel']
+    app.number_input(key='rank_min_samples').set_value(50).run()
+    assert len(app.dataframe)==0
+
+
+def test_same_champion_recommendations_and_optional_item_pairings(ui_snapshot):
+    app=AppTest.from_file(str(APP),default_timeout=30).run()
+    app.radio(key='mode').set_value('builds').run()
+    assert len(app.dataframe)==0  # choose a champion first
+    app.selectbox(key='build_champion').set_value(AHRI).run()
+    assert not app.exception and len(app.dataframe)==2
+    assert list(app.dataframe[0].value['Name'])==['Deathblade',"Guinsoo's Rageblade","Warmog's Armor"]
+    assert list(app.dataframe[0].value['Average placement'])==pytest.approx([3,3.5,6])
+    app.selectbox(key='build_equipped').set_value(X).run()
+    normal=app.dataframe[0].value
+    assert list(normal['Name'])==["Guinsoo's Rageblade","Warmog's Armor"]
+    assert list(normal['Average placement'])==pytest.approx([1.5,5])
+    assert list(normal['Samples'])==[80,40]
+    # Warmog on Garen must not contribute to Ahri's conditional equipment count.
+    assert len(app.dataframe[1].value)==1
+
+
+def test_zero_sample_equipped_item_shows_requested_insufficient_state(ui_snapshot):
+    app=AppTest.from_file(str(APP),default_timeout=30).run()
+    app.radio(key='mode').set_value('builds').run()
+    app.selectbox(key='build_champion').set_value(AHRI).run()
+    app.selectbox(key='build_equipped').set_value('DA_BlueBuff').run()
+    assert not app.exception and len(app.dataframe)==0
+    assert any('not currently recommended for crafting' in info.value for info in app.info)
+
+
+def test_language_preserves_champion_and_equipped_item_without_old_copy(ui_snapshot):
+    app=AppTest.from_file(str(APP),default_timeout=30).run()
+    app.radio(key='mode').set_value('builds').run()
+    app.selectbox(key='build_champion').set_value(AHRI).run()
+    app.selectbox(key='build_equipped').set_value(X).run()
+    app.selectbox(key='ui_language').set_value('zh').run()
     assert not app.exception
-    assert "No usable real-data snapshot" in app.error[0].value
-    assert len(app.dataframe) == 0
+    assert app.radio(key='mode').value=='builds'
+    assert app.selectbox(key='build_champion').value==AHRI
+    assert app.selectbox(key='build_equipped').value==X
+    content='\n'.join(element.value for element in app.markdown)
+    for phrase in ('全部阵容','未限定基础条件','准确补丁','方便样本','非随机','因果','DA_','·'):
+        assert phrase not in content
+    assert '8位玩家' in content and '自定义' in content
 
 
-def test_rank_controls_apply_support_kind_and_base_cohort(ui_snapshot):
-    app = AppTest.from_file(str(APP), default_timeout=30).run()
-    assert not app.exception and len(app.dataframe) == 0  # default support 30 excludes tiny test data
-    app.number_input(key="rank_min_samples").set_value(3).run()
-    table = app.dataframe[0].value
-    assert list(table["Feature"]) == ["A", "B"]
-    assert list(table["Sample n"]) == [4, 3]
-    assert list(table["Top-four rate"]) == pytest.approx([75, 100 * 2 / 3])
-    app.radio(key="rank_kind").set_value("item").run()
-    assert list(app.dataframe[0].value["Feature"]) == ["Y", "X"]
-    app.multiselect(key="base_traits").set_value(["A"]).run()
-    assert not app.exception and len(app.dataframe) == 0  # each item now has support less than 3
-    assert any(metric.label == "Selected boards" and metric.value == "4" for metric in app.metric)
-
-
-def test_detail_and_comparison_show_correct_conditional_groups(ui_snapshot):
-    app = AppTest.from_file(str(APP), default_timeout=30).run()
-    app.radio(key="mode").set_value("detail").run()
-    app.selectbox(key="detail_feature_trait").set_value("A").run()
-    assert not app.exception
-    assert any(metric.label == "Sample n" and metric.value == "4" for metric in app.metric)
-    assert any(metric.label == "Top-four rate" and metric.value == "75.0%" for metric in app.metric)
-    app.radio(key="mode").set_value("compare").run()
-    app.multiselect(key="compare_traits").set_value(["A"]).run()
-    app.radio(key="compare_kind").set_value("item").run()
-    app.selectbox(key="compare_feature_item").set_value("X").run()
-    assert not app.exception
-    assert any(metric.label.startswith("Top-four rate difference") and metric.value.startswith("+50.0") for metric in app.metric)
-    app.multiselect(key="compare_items").set_value(["X"]).run()
-    assert not app.exception and any("At least one group is empty" in info.value for info in app.info)
-
-
-def test_language_switch_and_empty_combination_do_not_crash(ui_snapshot):
-    app = AppTest.from_file(str(APP), default_timeout=30).run()
-    app.radio(key="mode").set_value("compare").run()
-    app.multiselect(key="compare_traits").set_value(["C"]).run()
-    app.selectbox(key="ui_language").set_value("zh").run()
-    assert not app.exception
-    assert app.radio(key="mode").value == "compare"
-    assert app.multiselect(key="compare_traits").value == ["C"]
-    assert app.text_input(key="snapshot_folder").value == str(ui_snapshot)
-    app.multiselect(key="compare_items").set_value(["X"]).run()
-    assert not app.exception
-    assert any("没有匹配的阵容" in info.value for info in app.info)
-
-
-def test_clearing_translated_base_filters_restores_full_denominator(ui_snapshot):
-    """Cleared constraints must not return from saved language-switch defaults."""
-    app = AppTest.from_file(str(APP), default_timeout=30).run()
-    app.multiselect(key="base_traits").set_value(["A"]).run()
-    app.selectbox(key="ui_language").set_value("zh").run()
-    assert app.multiselect(key="base_traits").value == ["A"]
-    app.button(key="clear_base_filters").click().run()
-    assert not app.exception
-    assert app.multiselect(key="base_traits").value == []
-    assert any(metric.label == "当前筛选" and metric.value == "8" for metric in app.metric)
-    app.selectbox(key="ui_language").set_value("en").run()
-    assert app.multiselect(key="base_traits").value == []
-    assert any("All boards" in caption.value for caption in app.caption)
-
-
-def test_same_size_same_mtime_data_change_invalidates_cached_engine(ui_snapshot):
-    app = AppTest.from_file(str(APP), default_timeout=30).run()
+def test_unit_file_edit_invalidates_cached_recommendations(ui_snapshot):
+    app=AppTest.from_file(str(APP),default_timeout=30).run()
     assert not app.exception and not app.error
-    path = ui_snapshot / "records.jsonl"
-    stat = path.stat()
-    original = path.read_bytes()
-    edited = original.replace(b'"A"', b'"Z"', 1)
-    assert edited != original and len(edited) == len(original)
-    path.write_bytes(edited)
-    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    path=ui_snapshot/'units.jsonl'
+    info=path.stat()
+    before=path.read_bytes()
+    changed=before.replace(b'DA_Deathblade',b'DA_DeathbladZ',1)
+    assert before!=changed and len(before)==len(changed)
+    path.write_bytes(changed)
+    os.utime(path,ns=(info.st_atime_ns,info.st_mtime_ns))
     app.run()
-    assert not app.exception and "integrity checks" in app.error[0].value
+    assert not app.exception and 'Unable to read' in app.error[0].value
