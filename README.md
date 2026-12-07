@@ -18,9 +18,9 @@ unusable, so the planned analysis does not promise exact-patch attribution.
    whether placements, traits, and items support the planned analysis.
 2. **Done:** freeze the data contract using the real response; prepare the combined
    proposal/check-in PDF and a repository with genuine progress evidence.
-3. **Current:** collect a bounded, deduplicated sample for one platform, set, and
+3. **Done:** collect a bounded, deduplicated sample for one platform, set, and
    explicit match-time window; record exclusions and create a private snapshot.
-4. Implement normalized domain records, inverted indexes, aggregate rankings,
+4. **Next:** implement normalized domain records, inverted indexes, aggregate rankings,
    and an independent full-scan baseline. Compare correctness and performance.
 5. Build Streamlit ranking, detail, and combined-filter interactions.
 6. Finish SPEC.md, tests, README, and the concise AI_LOG; verify a fresh setup;
