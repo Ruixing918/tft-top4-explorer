@@ -81,3 +81,12 @@ Concise entries summarize the principal assistance and design decisions.
 - Removed the separate reference-rate caption; kept the requested top-four change
   with its actual reference described in column help. Hid the framework developer
   menu through official configuration after explaining its maintenance functions.
+
+## 2026-12-07 - Real sample expansion
+
+- The user requested more real matches. Used Codex to resume the existing scoped,
+  deduplicated collection, retaining request pacing, retries and atomic checkpoints.
+  A local transport wrapper reused HTTPS connections; filtering was unchanged.
+- Compared equipment-query support at fixed thresholds and checked the expanded
+  four-file snapshot with credentials and network access disabled. Retained the
+  original snapshot; collection results and reproducible data stay course-private.
