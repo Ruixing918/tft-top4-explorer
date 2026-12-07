@@ -87,7 +87,8 @@ def verify_analysis(dataset) -> dict:
                     options = dict(within=context, min_samples=minimum, limit=None, order_by=order)
                     _require(indexed.rank(kind, **options) == scan.rank(kind, **options), "Index and scan ranking order differs.")
                     rank_checks += 1
-        for feature in features[:16]:
+        # Cover both namespaces and every feature, including uncommon equipment.
+        for feature in features:
             _require(indexed.compare(feature, context) == scan.compare(feature, context), "Index and scan comparison differs.")
             comparison_checks += 1
     ranking_payload = {

@@ -5,7 +5,7 @@ import json
 import pytest
 
 from tft_explorer import evaluation
-from tft_explorer.analysis import AnalysisEngine, Query
+from tft_explorer.analysis import AnalysisEngine, CohortComparison, Query
 from tft_explorer.evaluation import AnalysisMismatchError, benchmark, verify_analysis
 from tft_explorer.snapshot import FrozenDataset, feature_totals
 from test_analysis import boards
@@ -24,6 +24,7 @@ def test_evaluation_passes_for_correct_implementations(analysis_dataset):
     assert result["status"] == "passed"
     assert result["feature_detail_checks"] == 7
     assert result["ranking_checks"] > 0 and len(result["default_rankings_sha256"]) == 64
+    assert result["comparison_checks"] == 28  # seven features in four contexts
 
 
 def test_evaluation_rejects_an_index_that_ignores_filters(analysis_dataset, monkeypatch):
@@ -33,6 +34,20 @@ def test_evaluation_rejects_an_index_that_ignores_filters(analysis_dataset, monk
 
     monkeypatch.setattr(evaluation, "AnalysisEngine", IgnoresFilters)
     with pytest.raises(AnalysisMismatchError, match="different observation IDs"):
+        verify_analysis(analysis_dataset)
+
+
+def test_evaluation_rejects_swapped_item_comparison_groups(analysis_dataset, monkeypatch):
+    """Selection/rank can be right while the comparison labels are reversed."""
+    class SwappedItemGroups(AnalysisEngine):
+        def compare(self, feature, within=Query()):
+            result = super().compare(feature, within)
+            if feature.kind == "item":
+                return CohortComparison(feature, result.absent, result.present)
+            return result
+
+    monkeypatch.setattr(evaluation, "AnalysisEngine", SwappedItemGroups)
+    with pytest.raises(AnalysisMismatchError, match="comparison differs"):
         verify_analysis(analysis_dataset)
 
 

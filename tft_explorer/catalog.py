@@ -1,16 +1,26 @@
 """Presentation-only names from a pinned public catalog; IDs drive all analysis."""
 
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
 from .analysis import FeatureKey
 
 
+def cleaned_trait_name(key: FeatureKey) -> str | None:
+    """Strip the Set 19 unique-trait wrapper for display, preserving source IDs."""
+    if key.kind != "trait":
+        return None
+    match = re.fullmatch(r"DA_(.+)19_UniqueTrait", key.identifier)
+    return match.group(1) if match else None
+
+
 class FeatureCatalog:
     """Map exact namespaced IDs to localized labels, without merging observations.
 
-    Unknown IDs remain visible verbatim. Duplicate localized names are qualified
+    Set 19 unique-trait IDs display their cleaned core. Other unknown IDs remain
+    visible verbatim. Duplicate localized names are qualified
     with their source IDs so widgets never confuse two different features.
     """
 
@@ -41,6 +51,9 @@ class FeatureCatalog:
         return cls(payload)
 
     def name(self, key: FeatureKey, language: str = "zh") -> str:
+        cleaned = cleaned_trait_name(key)
+        if cleaned is not None:
+            return cleaned
         names = self.entries.get(key, {})
         return names.get(language) or names.get("en") or key.identifier
 
@@ -52,7 +65,7 @@ class FeatureCatalog:
 
     def matches(self, key: FeatureKey, text: str) -> bool:
         needle = text.strip().casefold()
-        values = (key.identifier, *self.entries.get(key, {}).values())
+        values = (key.identifier, self.name(key), *self.entries.get(key, {}).values())
         return any(needle in value.casefold() for value in values)
 
 

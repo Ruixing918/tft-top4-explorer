@@ -8,7 +8,11 @@ observed in the local snapshot. Source URLs, release, assembly time, and semanti
 payload hashes are stored in the file.
 
 The catalog is used only to label exact source IDs. It never changes or merges
-analysis records. Unknown IDs fall back to the ID itself; duplicate human-readable
+analysis records. Trait IDs matching `DA_<name>19_UniqueTrait` display `<name>`
+in both languages (for example, `DA_Teemo19_UniqueTrait` becomes `Teemo`), taking
+precedence over the catalog's localized name. This removes only the exact prefix
+and suffix; source IDs and counts stay unchanged. Search still accepts the
+original ID and catalog names. Other unknown IDs fall back to the ID itself; duplicate human-readable
 names are qualified with IDs. The release used for labels is not evidence of a
 match's exact balance patch. The app reads this file locally and does not fetch
 assets, labels, or match data at runtime.

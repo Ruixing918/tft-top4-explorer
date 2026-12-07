@@ -24,3 +24,28 @@ def test_unique_trait_display_filter_is_explicit_and_kind_specific():
     assert is_unique_trait(FeatureKey("trait", "TEST_Unit_UniqueTrait"))
     assert not is_unique_trait(FeatureKey("item", "TEST_Unit_UniqueTrait"))
     assert not is_unique_trait(FeatureKey("trait", "TEST_Other"))
+
+
+def test_set19_unique_trait_wrapper_is_cleaned_without_changing_identity():
+    identifier = "DA_Teemo19_UniqueTrait"
+    key = FeatureKey("trait", identifier)
+    catalog = FeatureCatalog({"traits": {identifier: {"en": "Hype Man", "zh": "气氛大王"}}})
+    assert catalog.label(key, "en") == "Teemo"
+    assert catalog.label(key, "zh") == "Teemo"
+    assert catalog.matches(key, "teemo")
+    assert catalog.matches(key, "Hype Man")
+    assert key.identifier == identifier
+    assert is_unique_trait(key)
+    assert FeatureCatalog().name(key) == "Teemo"
+
+
+def test_cleanup_is_limited_to_complete_set19_trait_wrappers():
+    catalog = FeatureCatalog()
+    assert catalog.name(FeatureKey("trait", "DA_Akali_TrueDamage19_UniqueTrait")) == "Akali_TrueDamage"
+    for kind, identifier in (
+        ("item", "DA_Teemo19_UniqueTrait"),
+        ("trait", "DA_Teemo20_UniqueTrait"),
+        ("trait", "DA_Teemo19"),
+        ("trait", "OTHER_DA_Teemo19_UniqueTrait"),
+    ):
+        assert catalog.name(FeatureKey(kind, identifier)) == identifier
