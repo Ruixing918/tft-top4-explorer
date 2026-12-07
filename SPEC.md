@@ -2,15 +2,16 @@
 
 ## 1. Purpose, inputs, outputs
 
-The player-facing Streamlit application has two navigation entries:
+The player-facing Streamlit application has three navigation entries:
 
 1. Rankings of champions, regular traits, standard completed items, or artifacts.
-2. Champion builds, with unconditional item recommendations and an optional
+2. Champion builds using standard equipment, with recommendations and an optional
    equipped-item condition for same-champion equipment pair queries.
+3. Artifact carriers: choose an artifact, then rank the champions who held it.
 
-These provide three distinct data-exploration interactions: ranking/search,
-champion-specific recommendations, and conditional equipment-combination queries.
-The two recommendation interactions exercise a champion/item inverted index.
+These provide ranking/search, champion-specific recommendations, conditional
+equipment-combination queries, and reverse artifact-holder exploration. Forward
+queries use champion/item postings; reverse queries use item-only postings.
 
 Inputs are a verified real board snapshot, its verified per-champion loadout
 companion, and complete public Riot name/classification metadata. Missing/corrupt
@@ -101,11 +102,10 @@ fractions determine rate/mean order; ties use support descending and exact ID
 ascending. Localized names and rounding never affect ordering. Trait/item rankings
 use per-board presence; champion rankings use per-champion-board presence.
 
-For a chosen champion, recommend up to five allowed items per category by exact
+For a chosen champion, recommend up to five standard completed items by exact
 average placement ascending, support descending, ID ascending. Require n >= 10 for
 each candidate. An opt-in small-sample switch lowers the floor to 5 and marks rows
-with n in 5..9. Both standard and artifact categories are evaluated separately and
-shown in full-width tabs. General leaderboards retain their default support of 30.
+with n in 5..9. General leaderboards retain their default support of 30.
 
 With an optional standard item equipped, first select boards where that champion
 holds it. Require at least the selected support floor (10, or 5 when opted in).
@@ -117,12 +117,11 @@ additional improvement-over-baseline test. Repeated copies/equipment have no ext
 weight. All star levels are pooled; final-board items do not reveal when an item
 was crafted or whether some equipment was temporarily granted by game effects.
 
-If a category has no eligible pair, explicitly show its insufficient-pair message
-and switch that category to a labeled single-item reference for the same champion,
+If there is no eligible pair, explicitly show its insufficient-pair message
+and switch to a labeled single-item reference for the same champion,
 excluding the selected item. Use the same support floor and at most five actual
 single-item results. This is not a pair estimate; an empty single-item reference
-also stays empty. The optional item remains selected. A category with actual
-qualifying pairs continues to show pairs even when the other tab falls back.
+also stays empty. The optional item remains selected.
 
 Each equipment result carries its actual reference cohort's integer summary.
 Without a selected item, reference = every board containing that champion. With
@@ -138,6 +137,28 @@ descending and exact ID ascending as tie-breakers. Use exact rational arithmetic
 for either order. No missing or zero-support reference is assigned a fake rate.
 The optional dropdown contains only standard items. Language switches preserve
 view, champion, equipped item, support switch and recommendation order.
+
+The separate reference-rate caption is removed. A tooltip on the change column
+states the actual champion/equipped-item reference and percentage. This preserves
+the interpretation without another player-facing metric or repeated banner.
+
+### Artifact-to-carrier ranking
+
+An item-only index maps an equipment ID to champion-board positions. For a selected
+artifact, group those actual holder records by champion ID; multiple copies on one
+board still contribute once. A different champion on the same board cannot become
+a holder. Recommend at most five known public-catalog champions, with positive
+support configurable from 1 (default 3). Rows below 10 are marked small samples.
+Do not fall back to unrelated champions when no holder meets the threshold.
+
+Sort by exact mean placement ascending, top-four rate descending, or sample count
+descending; ties use support descending and source ID ascending. These tables show
+counts/rates/mean rank, without a change column. Their cohort size is unique player
+boards holding the artifact, deduplicated across different holder champions. The
+unit-item ownership data and frozen dataset are unchanged.
+
+The developer toolbar/menu is hidden using `client.toolbarMode = minimal` and no
+custom menu entries. Framework maintenance actions are not project interactions.
 
 ### Reproduction and limits
 
@@ -165,6 +186,11 @@ Records and postings are separate domain objects with unique-identity invariants
 records and tests requested items against each copy. It shares result/domain types
 but no indexed selection, aggregation or recommendation ordering helper. Hand-
 calculated tests cover mistakes both implementations could otherwise share.
+
+Reverse artifact queries use `item_postings[item]`, aggregate actual holder
+observations and sort K eligible champions. With H matching holder observations,
+their expected cost is O(H + K log K), compared with O(U c + K log K) for the
+independent scan. Item-only postings add O(F) storage/build work within O(U + F).
 
 Let U be champion-board records, F item-presence occurrences, r required items,
 s the smallest posting, c the maximum copies of one champion on a board, m matched

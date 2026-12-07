@@ -87,7 +87,7 @@ def test_same_champion_recommendations_and_optional_item_pairings(ui_snapshot):
     app.radio(key='mode').set_value('builds').run()
     assert len(app.dataframe)==0  # choose a champion first
     app.selectbox(key='build_champion').set_value(AHRI).run()
-    assert not app.exception and len(app.dataframe)==2
+    assert not app.exception and len(app.dataframe)==1
     assert list(app.dataframe[0].value['Name'])==['Deathblade',"Guinsoo's Rageblade","Warmog's Armor"]
     assert list(app.dataframe[0].value['Average placement'])==pytest.approx([3,3.5,6])
     app.selectbox(key='build_equipped').set_value(X).run()
@@ -96,13 +96,9 @@ def test_same_champion_recommendations_and_optional_item_pairings(ui_snapshot):
     assert list(normal['Average placement'])==pytest.approx([1.5,5])
     assert list(normal['Samples'])==[80,40]
     assert list(normal['Top-four change (pp)'])==pytest.approx([25,-75])
-    assert len(app.tabs)==2
+    assert len(app.tabs)==0
     # Warmog on Garen must not contribute to Ahri's conditional equipment count.
-    assert len(app.dataframe[1].value)==1
-    app.selectbox(key='build_equipped').set_value(Y).run()
-    # Only the artifact tab falls back: reset its reference from Y's 75% to 50%.
-    assert list(app.dataframe[1].value['Top-four change (pp)'])==pytest.approx([50])
-    assert any('Single-item reference' in element.value for element in app.markdown)
+    assert not any('Reference top-four rate' in caption.value for caption in app.caption)
 
 
 def test_zero_sample_pair_falls_back_without_relabeling_single_items_as_pairs(ui_snapshot):
@@ -110,7 +106,7 @@ def test_zero_sample_pair_falls_back_without_relabeling_single_items_as_pairs(ui
     app.radio(key='mode').set_value('builds').run()
     app.selectbox(key='build_champion').set_value(AHRI).run()
     app.selectbox(key='build_equipped').set_value('DA_BlueBuff').run()
-    assert not app.exception and len(app.dataframe)==2
+    assert not app.exception and len(app.dataframe)==1
     assert app.selectbox(key='build_equipped').value=='DA_BlueBuff'
     assert any('Not enough data for this pairing' in info.value for info in app.info)
     assert any('Single-item reference' in value.value for value in app.markdown)
@@ -133,6 +129,27 @@ def test_small_sample_toggle_and_change_order_are_applied(ui_snapshot):
     assert not app.exception
     changes=list(app.dataframe[0].value['Top-four change (pp)'])
     assert changes==sorted(changes,reverse=True)
+
+
+def test_artifact_to_carrier_query_and_language_state(ui_snapshot):
+    app=AppTest.from_file(str(APP),default_timeout=30).run()
+    app.radio(key='mode').set_value('artifacts').run()
+    assert not app.exception and len(app.dataframe)==0
+    app.selectbox(key='artifact_item').set_value(ART).run()
+    assert not app.exception
+    table=app.dataframe[0].value
+    assert list(table['Name'])==['Ahri']
+    assert list(table['Samples'])==[40]
+    assert list(table['Average placement'])==[4]
+    assert 'Top-four change (pp)' not in table.columns
+    app.number_input(key='artifact_min_samples').set_value(41).run()
+    assert len(app.dataframe)==0
+    assert any('Try a lower minimum' in info.value for info in app.info)
+    app.selectbox(key='ui_language').set_value('zh').run()
+    assert not app.exception
+    assert app.radio(key='mode').value=='artifacts'
+    assert app.selectbox(key='artifact_item').value==ART
+    assert app.number_input(key='artifact_min_samples').value==41
 
 
 def test_language_preserves_champion_and_equipped_item_without_old_copy(ui_snapshot):

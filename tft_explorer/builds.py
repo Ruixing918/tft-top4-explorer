@@ -92,7 +92,7 @@ class ChampionEngine:
 
     def __init__(self, records):
         self.records = tuple(records)
-        seen, postings = set(), {}
+        seen, postings, item_postings = set(), {}, {}
         for position, record in enumerate(self.records):
             if not isinstance(record, ChampionBoard):
                 raise TypeError('Expected ChampionBoard records.')
@@ -103,7 +103,9 @@ class ChampionEngine:
             postings.setdefault((record.champion, None), set()).add(position)
             for item in set().union(*record.loadouts):
                 postings.setdefault((record.champion, item), set()).add(position)
+                item_postings.setdefault(item,set()).add(position)
         self.postings = MappingProxyType({key:frozenset(ids) for key,ids in postings.items()})
+        self.item_postings = MappingProxyType({item:frozenset(ids) for item,ids in item_postings.items()})
 
     def champions(self):
         return tuple(sorted(champion for champion,item in self.postings if item is None))
@@ -149,6 +151,28 @@ class ChampionEngine:
                 rows.append(BuildResult(item,summary,base.sample_count,base))
         return tuple(sorted(rows,key=lambda row:_order(row,order_by))[:limit])
 
+    def carriers(self,item,allowed,minimum=3,limit=5,order_by='average_placement'):
+        """Rank actual holders from item postings; each champion/board counts once."""
+        if type(minimum) is not int or minimum<1 or type(limit) is not int or limit<1:
+            raise ValueError('Positive support and result limit required.')
+        if order_by not in ('average_placement','top4_rate','sample_count'):
+            raise ValueError('Unsupported carrier ranking order.')
+        ids=self.item_postings.get(item,frozenset())
+        groups={}
+        boards=set()
+        allowed=set(allowed)
+        for position in ids:
+            record=self.records[position]
+            boards.add((record.match_id,record.placement))
+            if record.champion in allowed:
+                groups.setdefault(record.champion,set()).add(position)
+        rows=[]
+        for champion,positions in groups.items():
+            summary=_summary(self.records,positions)
+            if summary.sample_count>=minimum:
+                rows.append(BuildResult(champion,summary,len(boards)))
+        return tuple(sorted(rows,key=lambda row:_order(row,order_by))[:limit])
+
 
 class ScanChampionEngine:
     """Independent full scan for same-champion, same-copy equipment verification."""
@@ -191,5 +215,32 @@ class ScanChampionEngine:
             reference=Fraction(base.top4_count,base.sample_count)
             key=lambda row:(reference-Fraction(row.summary.top4_count,row.summary.sample_count),
                             -row.summary.sample_count,row.identifier)
+        rows.sort(key=key)
+        return tuple(rows[:limit])
+
+    def carriers(self,item,allowed,minimum=3,limit=5,order_by='average_placement'):
+        """Independent full scan for the artifact-to-holder query."""
+        if type(minimum) is not int or minimum<1 or type(limit) is not int or limit<1:
+            raise ValueError('Positive support and result limit required.')
+        if order_by not in ('average_placement','top4_rate','sample_count'):
+            raise ValueError('Unsupported carrier ranking order.')
+        groups,boards={},set()
+        allowed=set(allowed)
+        for record in self.records:
+            if any(item in loadout for loadout in record.loadouts):
+                boards.add((record.match_id,record.placement))
+                if record.champion in allowed:
+                    groups.setdefault(record.champion,[0]*8)[record.placement-1]+=1
+        rows=[]
+        for champion,bins in groups.items():
+            if sum(bins)>=minimum:
+                value=PlacementSummary(sum(bins),sum(bins[:4]),sum((i+1)*n for i,n in enumerate(bins)),tuple(bins))
+                rows.append(BuildResult(champion,value,len(boards)))
+        if order_by=='average_placement':
+            key=lambda row:(Fraction(row.summary.placement_sum,row.summary.sample_count),-row.summary.sample_count,row.identifier)
+        elif order_by=='top4_rate':
+            key=lambda row:(-Fraction(row.summary.top4_count,row.summary.sample_count),-row.summary.sample_count,row.identifier)
+        else:
+            key=lambda row:(-row.summary.sample_count,row.identifier)
         rows.sort(key=key)
         return tuple(rows[:limit])

@@ -109,3 +109,27 @@ def test_ten_sample_default_and_opt_in_five_sample_floor(engine_class):
     assert [r.identifier for r in engine.recommend('A',{'RARE','COMMON'})]==['COMMON']
     assert [r.identifier for r in engine.recommend('A',{'RARE','COMMON'},minimum=5)]==['RARE','COMMON']
     assert engine.recommend('A',{'RARE'},minimum=6)==()
+
+
+@pytest.mark.parametrize('engine_class',[ChampionEngine,ScanChampionEngine])
+def test_reverse_item_query_counts_actual_carriers_once_per_board(units,engine_class):
+    engine=engine_class(units)
+    rows=engine.carriers('X',{'A','B'},minimum=1)
+    assert [row.identifier for row in rows]==['B','A']
+    assert rows[1].summary.sample_count==4
+    assert rows[1].summary.average_placement==3
+    assert rows[1].summary.top4_rate==.75
+    assert rows[1].cohort_size==4  # A and B share the same placement-2 board
+    assert [row.identifier for row in engine.carriers('X',{'A','B'})]==['A']
+    assert [row.identifier for row in engine.carriers('X',{'A','B'},minimum=1,order_by='sample_count')]==['A','B']
+    assert engine.carriers('Z',{'B'},minimum=1)==()  # Z on A cannot make B a holder
+    assert engine.carriers('UNKNOWN',{'A','B'},minimum=1)==()
+
+
+def test_reverse_postings_are_immutable_and_queries_leave_them_unchanged(units):
+    engine=ChampionEngine(units)
+    before=engine.item_postings['X']
+    engine.carriers('X',{'A','B'},minimum=1)
+    assert before==engine.item_postings['X']
+    with pytest.raises(TypeError):
+        engine.item_postings['X']=frozenset()

@@ -1,5 +1,16 @@
 # Completion iterations - December 7, 2026
 
+## Current refinement - artifacts to carriers
+
+- Removed the sparse per-champion artifact tab. A dedicated Artifact carriers page
+  now ranks actual holders of a selected artifact, with a sample floor adjustable
+  from 1 and default 3; rows below 10 are marked small samples.
+- Removed the separate reference top-four-rate caption. The change column remains
+  in standard equipment builds, with its actual reference in column help.
+- Hid Streamlit's development/maintenance menu through minimal toolbar settings.
+- Added reverse-query ownership/deduplication tests, UI flow coverage and independent
+  scan comparison. The same four-file real snapshot continues to work.
+
 ## Current refinement - sparse queries and top-four change
 
 - Equipment recommendations use support 10 by default and optional support 5,

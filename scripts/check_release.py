@@ -65,12 +65,16 @@ def main():
     named=set(engine.champions()) & catalog.champions.keys()
     champion=max(named,key=lambda key:len(engine.select(key)))
     equipped=max(taxonomy.ordinary,key=lambda key:len(engine.select(champion,(key,))))
-    for mode in ("rank", "recommend", "pair"):
+    for mode in ("rank", "recommend", "pair", "artifact_carriers"):
         if mode=='recommend':
             app.radio(key='mode').set_value('builds').run()
             app.selectbox(key='build_champion').set_value(champion).run()
         elif mode=='pair':
             app.selectbox(key='build_equipped').set_value(equipped).run()
+        elif mode=='artifact_carriers':
+            artifact=max(taxonomy.artifacts,key=lambda item:len(engine.item_postings.get(item,())))
+            app.radio(key='mode').set_value('artifacts').run()
+            app.selectbox(key='artifact_item').set_value(artifact).run()
         if app.exception or app.error:
             raise AssertionError(f"Interface view failed: {mode}")
         if not app.dataframe:
@@ -79,7 +83,7 @@ def main():
     result.update(status="passed", network_connections="disabled", api_key_lookup="disabled")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print("Offline analysis and all three real-data views passed.")
+    print("Offline analysis, champion builds, and artifact carriers passed.")
     print("Local verification report: " + str(args.output.resolve()))
     return 0
 

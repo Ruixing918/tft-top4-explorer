@@ -2,6 +2,11 @@
 
 TEXT={
  'rank':('排行榜','Rankings'),'builds':('棋子出装推荐','Champion builds'),
+ 'artifacts':('神器佩戴者','Artifact carriers'),
+ 'choose_artifact':('选择奥恩神器','Choose an artifact'),
+ 'artifact_placeholder':('搜索或选择神器','Search or choose an artifact'),
+ 'carrier_results':('推荐佩戴者','Recommended carriers'),
+ 'no_carriers':('没有符合样本量要求的棋子，可降低最低样本量。','No champions meet the sample minimum. Try a lower minimum.'),
  'navigate':('功能','Explore'),'import':('导入数据','Import data'),
  'folder':('数据文件夹','Data folder'),'loading':('正在加载…','Loading…'),
  'missing':('请先导入完整的数据包。','Import the complete data package first.'),
@@ -26,7 +31,8 @@ TEXT={
  'pair_insufficient':('该搭配数据不足。','Not enough data for this pairing.'),
  'both_insufficient':('该搭配和单件参考数据均不足。','Not enough data for this pairing or a single-item reference.'),
  'single_reference':('单件参考','Single-item reference'),
- 'baseline_rate':('对比前四率','Reference top-four rate'),
+ 'change_help_champion':('相对{champion}的整体前四率（{rate}）计算。','Compared with {champion}\'s overall top-four rate ({rate}).'),
+ 'change_help_equipped':('相对{champion}佩戴{item}的前四率（{rate}）计算。','Compared with {champion} holding {item} ({rate} top-four rate).'),
  'rate_change':('前四率变化（百分点）','Top-four change (pp)'),
  'show_small':('显示小样本（5–9条）','Include small samples (5–9)'),
  'sample_status':('样本','Sample'), 'small_sample':('小样本','Small sample'),

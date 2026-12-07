@@ -71,3 +71,13 @@ Concise entries summarize the principal assistance and design decisions.
   item-category tabs so the added change column remains readable.
 - Added hand-calculated baseline/sort/fallback checks and extended independent
   scan verification to both support floors and ranking orders.
+
+## 2026-12-07 - Reverse artifact exploration and simpler controls
+
+- The user requested artifact-to-champion recommendations because forward artifact
+  queries were too sparse. Kept exact holder ownership and added immutable item-only
+  postings, a separate carrier page, a configurable minimum (default 3), and a scan
+  check. No new matches were collected and no missing holders were invented.
+- Removed the separate reference-rate caption; kept the requested top-four change
+  with its actual reference described in column help. Hid the framework developer
+  menu through official configuration after explaining its maintenance functions.

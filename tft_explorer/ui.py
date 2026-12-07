@@ -1,4 +1,4 @@
-"""Two focused player workflows: rankings and champion equipment recommendations."""
+"""Player workflows: rankings, standard champion builds, and artifact carriers."""
 
 import hashlib
 import os
@@ -44,7 +44,7 @@ def snapshot_signature(path):
 @st.cache_resource(show_spinner=False,max_entries=2)
 def load_resources(path,content_signature,behavior_version):
     """Reuse only verified board and per-champion equipment indexes."""
-    if len(content_signature)!=64 or behavior_version!=2:
+    if len(content_signature)!=64 or behavior_version!=3:
         raise ValueError('Invalid cache signature.')
     dataset=load_snapshot(Path(path))
     units,manifest=load_units(Path(path),dataset)
@@ -63,7 +63,7 @@ def _choice(widget,label,options,*,key,index=0,**kwargs):
     return widget(label,options,index=selected,key=key,**kwargs)
 
 
-def _table(rows,text,*,differences=None,mark_small=False):
+def _table(rows,text,*,differences=None,mark_small=False,change_help=None):
     values=[{
         text('position'):i,text('feature'):name,text('sample_n'):summary.sample_count,
         text('top4'):summary.top4_rate*100,text('average'):summary.average_placement,
@@ -79,7 +79,7 @@ def _table(rows,text,*,differences=None,mark_small=False):
         text('sample_n'):st.column_config.NumberColumn(format='%d'),
         text('top4'):st.column_config.NumberColumn(format='%.1f%%'),
         text('average'):st.column_config.NumberColumn(format='%.2f'),
-        text('rate_change'):st.column_config.NumberColumn(format='%+.1f'),
+        text('rate_change'):st.column_config.NumberColumn(format='%+.1f',help=change_help),
     })
 
 
@@ -124,27 +124,53 @@ def _build_page(builds,catalog,taxonomy,language,text):
                   format_func=text,key='build_order')
     small=controls[1].checkbox(text('show_small'),value=_starting('build_small',False),key='build_small')
     minimum=5 if small else 10
-    for tab,group in zip(st.tabs([text('ordinary'),text('artifact')]),('ordinary','artifact')):
-        with tab:
-            allowed=taxonomy.items(group)
-            rows=builds.recommend(champion,allowed,equipped,minimum=minimum,order_by=order)
-            fallback=bool(equipped and not rows)
-            if fallback:
-                rows=builds.recommend(champion,allowed-{equipped},minimum=minimum,order_by=order)
-                if rows:
-                    st.info(text('pair_insufficient'))
-            st.markdown('#### '+text('single_reference' if fallback else ('paired' if equipped else 'recommended')))
-            if rows:
-                st.caption(f"{text('baseline_rate')}: {rows[0].baseline.top4_rate*100:.1f}%")
-                _table([(catalog.name(FeatureKey('item',row.identifier),language),row.summary) for row in rows],text,
-                       differences=[row.rate_difference for row in rows],
-                       mark_small=any(row.summary.sample_count<10 for row in rows))
-            else:
-                st.info(text('both_insufficient') if fallback else text('group_insufficient'))
+    rows=builds.recommend(champion,taxonomy.ordinary,equipped,minimum=minimum,order_by=order)
+    fallback=bool(equipped and not rows)
+    if fallback:
+        rows=builds.recommend(champion,taxonomy.ordinary-{equipped},minimum=minimum,order_by=order)
+        if rows:
+            st.info(text('pair_insufficient'))
+    st.markdown('#### '+text('single_reference' if fallback else ('paired' if equipped else 'recommended')))
+    if rows:
+        description={
+            'champion':catalog.champion_name(champion,language),
+            'rate':f'{rows[0].baseline.top4_rate*100:.1f}%',
+        }
+        if equipped and not fallback:
+            description['item']=catalog.name(FeatureKey('item',equipped),language)
+        change_help=text('change_help_equipped' if equipped and not fallback else 'change_help_champion').format(**description)
+        _table([(catalog.name(FeatureKey('item',row.identifier),language),row.summary) for row in rows],text,
+               differences=[row.rate_difference for row in rows],
+               mark_small=any(row.summary.sample_count<10 for row in rows),change_help=change_help)
+    else:
+        st.info(text('both_insufficient') if fallback else text('group_insufficient'))
+
+
+def _artifact_page(builds,catalog,taxonomy,language,text):
+    st.subheader(text('artifacts'))
+    choices=sorted(taxonomy.artifacts,key=lambda item:catalog.name(FeatureKey('item',item),language))
+    artifact=_choice(st.selectbox,text('choose_artifact'),choices,index=None,key='artifact_item',
+                     placeholder=text('artifact_placeholder'),
+                     format_func=lambda item:catalog.name(FeatureKey('item',item),language))
+    if artifact is None:
+        return
+    controls=st.columns([2,1])
+    order=_choice(controls[0].selectbox,text('sort'),['average_placement','top4_rate','sample_count'],
+                  format_func=text,key='artifact_order')
+    minimum=controls[1].number_input(text('minimum'),min_value=1,value=_starting('artifact_min_samples',3),
+                                      step=1,key='artifact_min_samples')
+    rows=builds.carriers(artifact,catalog.champions,minimum=int(minimum),order_by=order)
+    st.markdown('#### '+text('carrier_results'))
+    if rows:
+        _table([(catalog.champion_name(row.identifier,language),row.summary) for row in rows],text,
+               mark_small=any(row.summary.sample_count<10 for row in rows))
+    else:
+        st.info(text('no_carriers'))
 
 
 def main():
-    st.set_page_config(page_title='TFT Top-4 Explorer',page_icon='♟',layout='wide')
+    st.set_page_config(page_title='TFT Top-4 Explorer',page_icon='♟',layout='wide',
+                       menu_items={'Get help':None,'Report a Bug':None,'About':None})
     st.markdown(CSS,unsafe_allow_html=True)
     st.sidebar.markdown('<div class="side-brand">TFT <span>Top-4</span></div>',unsafe_allow_html=True)
     language=st.sidebar.selectbox('Language / 语言',['zh','en'],
@@ -155,7 +181,7 @@ def main():
                                                  if not key.startswith('_') and key!='ui_language'}
     st.session_state['_last_language']=language
     text=lambda key:translate(language,key)
-    mode=_choice(st.sidebar.radio,text('navigate'),['rank','builds'],format_func=text,key='mode')
+    mode=_choice(st.sidebar.radio,text('navigate'),['rank','builds','artifacts'],format_func=text,key='mode')
     with st.sidebar.expander(text('import')):
         folder=st.text_input(text('folder'),value=_starting('snapshot_folder',os.environ.get('TFT_SNAPSHOT_DIR','data/local/snapshot')),key='snapshot_folder')
     st.title('TFT Top-4 Explorer')
@@ -167,7 +193,7 @@ def main():
     try:
         signature=snapshot_signature(path)
         with st.spinner(text('loading')):
-            _,engine,builds,_=load_resources(str(path.resolve()),signature,2)
+            _,engine,builds,_=load_resources(str(path.resolve()),signature,3)
         catalog=FeatureCatalog.from_file(ROOT/'data/catalog/features.json')
         taxonomy=GameTaxonomy.from_file(ROOT/'data/catalog/classification.json')
     except (OSError,ValueError,KeyError,TypeError):
@@ -176,5 +202,7 @@ def main():
     st.divider()
     if mode=='rank':
         _rank_page(engine,builds,catalog,taxonomy,language,text)
-    else:
+    elif mode=='builds':
         _build_page(builds,catalog,taxonomy,language,text)
+    else:
+        _artifact_page(builds,catalog,taxonomy,language,text)

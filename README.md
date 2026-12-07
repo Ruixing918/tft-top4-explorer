@@ -1,9 +1,9 @@
 # TFT Top-4 Explorer
 
 A bilingual Streamlit tool for TFT champion/trait/item rankings and champion
-equipment recommendations. The app has two navigation entries and three distinct
-interactions: rankings, selecting a champion for equipment recommendations, and
-adding an equipped item to query same-champion equipment combinations.
+equipment recommendations. The app has three navigation entries: rankings,
+champion builds using standard equipment, and an artifact-to-carrier search.
+Champion builds also supports an optional equipped-item combination query.
 
 Rankings contain champions, regular traits, standard completed items, and artifacts.
 Solo traits, emblems, Radiant items, components, support/utility items, consumables,
@@ -39,22 +39,31 @@ import message; the app never substitutes synthetic observations.
 - **Rankings:** choose champions, regular traits, standard items, or artifacts;
   search names and order by top-four rate, average placement, or sample count.
   Default minimum support is 30 boards. Source IDs break exact ties.
-- **Champion builds:** select a champion. Standard items and artifacts are shown
-  separately, with up to five qualifying results in each category, ordered by
-  average placement ascending by default. Tabs switch standard items/artifacts.
+- **Champion builds:** select a champion to see up to five standard completed items,
+  ordered by average placement ascending by default.
 - **Equipment pair query:** optionally select one standard item already equipped.
   Candidates must occur alongside it on the same copy of the selected champion.
   The selected item itself is not recommended again. Both the selected-item cohort
   and each recommended pair require at least 10 boards. **Include small samples**
-  lowers this to 5 and marks 5-9-board rows. When a category has no qualifying pair,
+  lowers this to 5 and marks 5-9-board rows. When there is no qualifying pair,
   it shows **Single-item reference** for that champion, excluding the selected item;
   these rows do not claim pair performance. An empty reference remains empty.
 
-Build tables show **Top-four change (pp)** against their displayed reference rate.
+Build tables retain **Top-four change (pp)**. The reference is explained in the
+column-header help, with no separate reference-rate display on the page.
 Without an equipped item, the reference is all boards containing that champion.
 With one selected, it is boards where that champion holds it. A fallback reference
 returns to all boards containing the champion. Changes are percentage-point
 differences, computed before rounding. Choose mean-rank order or change order.
+
+- **Artifact carriers:** choose an Ornn artifact to see up to five champions who
+  actually held it, ranked by average placement, top-four rate, or sample count.
+  Default support is 3 boards per champion, adjustable down to 1. Rows below 10
+  boards are marked small samples. Unknown/unobserved holders are not invented.
+  Champion-specific artifact recommendation tabs are removed.
+
+The framework's developer toolbar/menu is hidden with Streamlit's minimal-toolbar
+configuration. It is not part of the project's data-exploration functionality.
 
 A champion type counts once per player's board even when multiple copies exist.
 Its separate copies retain separate loadouts, so an item on another copy does not

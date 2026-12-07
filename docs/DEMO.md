@@ -8,15 +8,18 @@ an already completed video. Keep credentials and raw account responses closed.
 
 1. Rankings: switch between champion, regular-trait, standard-item and artifact
    categories. Explain sample count, top-four rate and lower-is-better average rank.
-2. Champion recommendation: select a champion and show the standard/artifact
-   top-five lists. Items are actually on that champion, not merely on its team.
+2. Champion recommendation: select a champion and show standard completed items.
+   Items are actually on that champion, not merely on its team.
 3. Equipped-item query: choose one standard item already held. Show how the best
    same-copy item combinations change. Read one percentage-point change against
-   the displayed reference rate. Switch mean/change order and the small-sample
+   the reference explained in the change-column tooltip. Switch mean/change order and the small-sample
    option. Insufficient pairs are labeled and fall back to single-item references;
    explain that those rows do not describe the selected pair.
 
-The three interactions are within two navigation entries. Explain that multiple
+4. Artifact carriers: choose an artifact, show the actual holder rankings and its
+   adjustable sample minimum. The former per-champion artifact tab is removed.
+
+These interactions are within three navigation entries. Explain that multiple
 copies of one champion count once per board; separate copies do not create pairs.
 
 ## 1:45-2:40 - DS&A comparison

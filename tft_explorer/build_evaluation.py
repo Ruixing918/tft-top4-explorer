@@ -48,7 +48,15 @@ def verify_builds(records,taxonomy):
                         if indexed.recommend(champion,allowed,current,**options)!=scan.recommend(champion,allowed,current,**options):
                             raise ValueError('Equipment recommendation order differs from independent scan.')
                         checks+=1
-    return {'status':'passed','champion_count':len(champions),'query_checks':len(cases),
+    carrier_checks=0
+    for artifact in sorted(taxonomy.artifacts):
+        for minimum in (1,3,10):
+            for order in ('average_placement','top4_rate','sample_count'):
+                options=dict(minimum=minimum,order_by=order)
+                if indexed.carriers(artifact,champions,**options)!=scan.carriers(artifact,champions,**options):
+                    raise ValueError('Artifact carrier ranking differs from independent scan.')
+                carrier_checks+=1
+    return {'status':'passed','champion_count':len(champions),'query_checks':len(cases),'carrier_checks':carrier_checks,
             'recommendation_checks':checks,'limits':'finite rare/common singles and same-copy pairs; both support floors and mean/change orders checked for up to 12 spread champions'}
 
 

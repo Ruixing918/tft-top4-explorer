@@ -7,13 +7,15 @@
 | Actual equipment ownership | `ChampionBoard`, `normalize_units` | Different champions and duplicate copies cannot form false pairs |
 | Query DS&A | `ChampionEngine`, `InvertedIndex` | Smallest-posting intersections checked against independent scans |
 | Recommendations | `ChampionEngine.recommend` | Same-copy pairs, support on each pair, exact mean, selected item excluded, at most five |
+| Artifact holders | `ChampionEngine.carriers` | Item-only postings, actual holder, per-board deduplication, independent reverse scan |
 | Public classification | `GameTaxonomy`, classification JSON | Radiant/emblem/support/unknown exclusion; Seraphine solo states |
 | Offline reproduction | `snapshot.py`, `unit_snapshot.py` | Parent binding, hashes, board item unions, reference totals |
 | Interface | `ui.py` | Ranking, champion recommendation, equipped-item query, bilingual state, insufficient data |
 
-There are two navigation entries and three exploration interactions. A player can
+There are three navigation entries. A player can
 compare rankings, select a champion to inspect item recommendations, then add an
-already equipped item to query and rank combinations. No separate generic feature
+already equipped item to query and rank combinations, or choose an artifact to
+rank its actual holders. No separate generic feature
 detail or present/absent comparison page is required for these flows.
 
 For A-target planning, the project provides authenticated access/cleaning and domain
